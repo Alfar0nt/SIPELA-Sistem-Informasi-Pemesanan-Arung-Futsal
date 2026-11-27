@@ -17,6 +17,15 @@ Namespace Forms
 
         Private Sub frmMasterLapangan_Load(sender As Object, e As EventArgs) Handles MyBase.Load
             Try
+                If Not ModSesi.IsLoggedIn OrElse Not ModSesi.IsOwner Then
+                    ModErrorHandler.TampilkanPeringatan(
+                        "Akses ditolak. Master Lapangan hanya dapat diakses oleh Owner.",
+                        "Akses Terbatas"
+                    )
+                    Me.Close()
+                    Return
+                End If
+
                 KonfigurasiTampilan()
                 MuatJenisLantai()
                 MuatDataLapangan()
@@ -87,22 +96,26 @@ Namespace Forms
         End Sub
 
         Private Sub MuatDataLapangan()
-            Using conn As MySqlConnection = ModKoneksi.BukaKoneksi()
-                Const sql As String =
-                    "SELECT id_lapangan, nama_lapangan, jenis_lantai, harga_per_jam, is_active, " &
-                    "CASE WHEN is_active = 1 THEN 'Aktif' ELSE 'Nonaktif' END AS status_teks " &
-                    "FROM lapangan ORDER BY id_lapangan ASC"
+            Try
+                Using conn As MySqlConnection = ModKoneksi.BukaKoneksi()
+                    Const sql As String =
+                        "SELECT id_lapangan, nama_lapangan, jenis_lantai, harga_per_jam, is_active, " &
+                        "CASE WHEN is_active = 1 THEN 'Aktif' ELSE 'Nonaktif' END AS status_teks " &
+                        "FROM lapangan ORDER BY id_lapangan ASC"
 
-                Using da As New MySqlDataAdapter(sql, conn)
-                    _tabelLapangan = New DataTable()
-                    da.Fill(_tabelLapangan)
-                    _viewLapangan = _tabelLapangan.DefaultView
-                    dgvLapangan.DataSource = _viewLapangan
+                    Using da As New MySqlDataAdapter(sql, conn)
+                        _tabelLapangan = New DataTable()
+                        da.Fill(_tabelLapangan)
+                        _viewLapangan = _tabelLapangan.DefaultView
+                        dgvLapangan.DataSource = _viewLapangan
+                    End Using
                 End Using
-            End Using
 
-            AturHeaderGrid()
-            dgvLapangan.ClearSelection()
+                AturHeaderGrid()
+                dgvLapangan.ClearSelection()
+            Catch ex As Exception
+                ModErrorHandler.TampilkanError("Gagal memuat data lapangan", ex)
+            End Try
         End Sub
 
         Private Sub AturHeaderGrid()
@@ -400,4 +413,3 @@ Namespace Forms
     End Class
 
 End Namespace
-

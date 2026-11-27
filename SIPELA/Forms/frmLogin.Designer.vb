@@ -26,6 +26,7 @@
             Me.txtUsername = New System.Windows.Forms.TextBox()
             Me.lblPassword = New System.Windows.Forms.Label()
             Me.txtPassword = New System.Windows.Forms.TextBox()
+            Me.chkShowPass = New System.Windows.Forms.CheckBox()
             Me.btnLogin = New System.Windows.Forms.Button()
             Me.btnKeluar = New System.Windows.Forms.Button()
             Me.lblStatus = New System.Windows.Forms.Label()
@@ -100,9 +101,19 @@
             Me.txtPassword.Location = New System.Drawing.Point(45, 197)
             Me.txtPassword.MaxLength = 50
             Me.txtPassword.Name = "txtPassword"
-            Me.txtPassword.PasswordChar = Global.Microsoft.VisualBasic.ChrW(42)
             Me.txtPassword.Size = New System.Drawing.Size(330, 25)
             Me.txtPassword.TabIndex = 4
+            Me.txtPassword.UseSystemPasswordChar = True
+            '
+            'chkShowPass
+            '
+            Me.chkShowPass.AutoSize = True
+            Me.chkShowPass.Location = New System.Drawing.Point(45, 226)
+            Me.chkShowPass.Name = "chkShowPass"
+            Me.chkShowPass.Size = New System.Drawing.Size(120, 19)
+            Me.chkShowPass.TabIndex = 5
+            Me.chkShowPass.Text = "Tampilkan Password"
+            Me.chkShowPass.UseVisualStyleBackColor = True
             '
             'btnLogin
             '
@@ -114,7 +125,7 @@
             Me.btnLogin.Location = New System.Drawing.Point(45, 245)
             Me.btnLogin.Name = "btnLogin"
             Me.btnLogin.Size = New System.Drawing.Size(160, 36)
-            Me.btnLogin.TabIndex = 5
+            Me.btnLogin.TabIndex = 6
             Me.btnLogin.Text = "Masuk"
             Me.btnLogin.UseVisualStyleBackColor = False
             '
@@ -128,7 +139,7 @@
             Me.btnKeluar.Location = New System.Drawing.Point(215, 245)
             Me.btnKeluar.Name = "btnKeluar"
             Me.btnKeluar.Size = New System.Drawing.Size(160, 36)
-            Me.btnKeluar.TabIndex = 6
+            Me.btnKeluar.TabIndex = 7
             Me.btnKeluar.Text = "Keluar"
             Me.btnKeluar.UseVisualStyleBackColor = False
             '
@@ -139,7 +150,7 @@
             Me.lblStatus.Location = New System.Drawing.Point(45, 290)
             Me.lblStatus.Name = "lblStatus"
             Me.lblStatus.Size = New System.Drawing.Size(330, 40)
-            Me.lblStatus.TabIndex = 7
+            Me.lblStatus.TabIndex = 8
             Me.lblStatus.TextAlign = System.Drawing.ContentAlignment.TopCenter
             '
             'frmLogin
@@ -152,6 +163,7 @@
             Me.Controls.Add(Me.btnKeluar)
             Me.Controls.Add(Me.btnLogin)
             Me.Controls.Add(Me.txtPassword)
+            Me.Controls.Add(Me.chkShowPass)
             Me.Controls.Add(Me.lblPassword)
             Me.Controls.Add(Me.txtUsername)
             Me.Controls.Add(Me.lblUsername)
@@ -175,6 +187,7 @@
         Friend WithEvents txtUsername As System.Windows.Forms.TextBox
         Friend WithEvents lblPassword As System.Windows.Forms.Label
         Friend WithEvents txtPassword As System.Windows.Forms.TextBox
+        Friend WithEvents chkShowPass As System.Windows.Forms.CheckBox
         Friend WithEvents btnLogin As System.Windows.Forms.Button
         Friend WithEvents btnKeluar As System.Windows.Forms.Button
         Friend WithEvents lblStatus As System.Windows.Forms.Label

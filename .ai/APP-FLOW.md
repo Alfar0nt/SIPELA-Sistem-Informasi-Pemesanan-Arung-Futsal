@@ -1,7 +1,7 @@
 # APP-FLOW — Application Flow
 
-> **Versi**: 1.2 — Week 10, Week 11, & Week 12 Deliverable  
-> **Tanggal**: 18 November 2026
+> **Versi**: 1.3 — Week 10, Week 11, Week 12, & Week 13 Deliverable  
+> **Tanggal**: 27 November 2026
 
 ---
 
@@ -13,8 +13,8 @@ flowchart TD
     B --> C{"Login berhasil?"}
     C -->|Tidak| D["Tampilkan error / Lock akun"]
     D --> B
-    C -->|Ya - Owner| E["frmMenuUtama (Owner)"]
-    C -->|Ya - Admin| F["frmMenuUtama (Admin)"]
+    C -->|Ya - Owner| E["frmMenuUtama Dashboard (Owner)"]
+    C -->|Ya - Admin| F["frmMenuUtama Dashboard (Admin)"]
 
     E --> G["frmMasterLapangan"]
     E --> H["frmMasterUsers"]
@@ -22,7 +22,6 @@ flowchart TD
     E --> J["frmLaporan (Khusus Owner)"]
     E --> K["Logout → frmLogin"]
 
-    F --> L["frmMasterLapangan"]
     F --> M["frmPemesanan"]
     F --> N["Logout → frmLogin"]
 ```
@@ -61,13 +60,12 @@ flowchart TD
 
 | Menu Item | Owner | Admin | Form Target | Status Implementasi |
 |---|:---:|:---:|---|---|
-| Master Lapangan | ✅ Enabled | ✅ Enabled | `frmMasterLapangan` | ✅ Selesai (Week 10) |
-| Master Users | ✅ Enabled | ❌ Disabled | `frmMasterUsers` | ✅ Selesai (Week 10) |
-| Transaksi Pemesanan | ✅ Enabled | ✅ Enabled | `frmPemesanan` | ✅ Selesai (Week 11) |
-| Laporan Pendapatan & Okupansi | ✅ Enabled | ❌ Disabled | `frmLaporan` | ✅ Selesai (Week 12) |
-| Transaksi Pembayaran (Terpisah) | ⏳ Placeholder | ⏳ Placeholder | — | Terintegrasi di `frmPemesanan` |
-| Kalender Jadwal Lapangan | ⏳ Placeholder | ⏳ Placeholder | — | Final Project |
-| Keluar / Logout | ✅ Enabled | ✅ Enabled | → `frmLogin` | ✅ Selesai (Week 10) |
+| Dashboard (KPI & Chart) | ✅ Visible | ✅ Visible | `frmMenuUtama` | ✅ Selesai (Week 13) |
+| Master Lapangan | ✅ Visible | ❌ Hidden | `frmMasterLapangan` | ✅ Selesai (Week 10, RBAC Week 13) |
+| Master Users | ✅ Visible | ❌ Hidden | `frmMasterUsers` | ✅ Selesai (Week 10, RBAC Week 13) |
+| Transaksi Pemesanan | ✅ Visible | ✅ Visible | `frmPemesanan` | ✅ Selesai (Week 11) |
+| Laporan Pendapatan & Okupansi | ✅ Visible | ❌ Hidden | `frmLaporan` | ✅ Selesai (Week 12) |
+| Keluar / Logout | ✅ Visible | ✅ Visible | → `frmLogin` | ✅ Selesai (Week 10, Safe Logout Week 13) |
 
 ---
 

@@ -118,27 +118,31 @@ Namespace Forms
         ''' Memuat daftar lapangan dari database ke ComboBox filter dengan opsi "Semua Lapangan".
         ''' </summary>
         Private Sub MuatFilterLapangan()
-            Dim tabel As New DataTable()
-            tabel.Columns.Add("id_lapangan", GetType(Integer))
-            tabel.Columns.Add("nama_lapangan", GetType(String))
-            tabel.Rows.Add(0, "Semua Lapangan")
+            Try
+                Dim tabel As New DataTable()
+                tabel.Columns.Add("id_lapangan", GetType(Integer))
+                tabel.Columns.Add("nama_lapangan", GetType(String))
+                tabel.Rows.Add(0, "Semua Lapangan")
 
-            Using conn As MySqlConnection = ModKoneksi.BukaKoneksi()
-                Const sql As String = "SELECT id_lapangan, nama_lapangan FROM lapangan ORDER BY nama_lapangan ASC"
-                Using cmd As New MySqlCommand(sql, conn)
-                    Using reader As MySqlDataReader = cmd.ExecuteReader()
-                        While reader.Read()
-                            tabel.Rows.Add(SafeInt(reader("id_lapangan")), SafeString(reader("nama_lapangan")))
-                        End While
+                Using conn As MySqlConnection = ModKoneksi.BukaKoneksi()
+                    Const sql As String = "SELECT id_lapangan, nama_lapangan FROM lapangan ORDER BY nama_lapangan ASC"
+                    Using cmd As New MySqlCommand(sql, conn)
+                        Using reader As MySqlDataReader = cmd.ExecuteReader()
+                            While reader.Read()
+                                tabel.Rows.Add(SafeInt(reader("id_lapangan")), SafeString(reader("nama_lapangan")))
+                            End While
+                        End Using
                     End Using
                 End Using
-            End Using
 
-            cboLapangan.DataSource = Nothing
-            cboLapangan.DisplayMember = "nama_lapangan"
-            cboLapangan.ValueMember = "id_lapangan"
-            cboLapangan.DataSource = tabel
-            cboLapangan.SelectedIndex = 0
+                cboLapangan.DataSource = Nothing
+                cboLapangan.DisplayMember = "nama_lapangan"
+                cboLapangan.ValueMember = "id_lapangan"
+                cboLapangan.DataSource = tabel
+                cboLapangan.SelectedIndex = 0
+            Catch ex As Exception
+                ModErrorHandler.TampilkanError("Gagal memuat filter lapangan laporan", ex)
+            End Try
         End Sub
 
         ''' <summary>

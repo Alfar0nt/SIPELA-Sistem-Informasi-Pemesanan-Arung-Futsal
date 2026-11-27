@@ -311,25 +311,30 @@ Namespace Forms
         ''' Memeriksa apakah slot lapangan sudah dipesan aktif di database
         ''' </summary>
         Private Function ApakahSlotSudahDipesan(idLap As Integer, tglMain As DateTime, jamMulai As Byte) As Boolean
-            Using conn As MySqlConnection = ModKoneksi.BukaKoneksi()
-                Const sql As String =
-                    "SELECT COUNT(*) FROM detail_pemesanan dp " &
-                    "JOIN pemesanan p ON dp.id_pemesanan = p.id_pemesanan " &
-                    "WHERE dp.id_lapangan = @id_lapangan " &
-                    "  AND dp.tanggal_main = @tanggal_main " &
-                    "  AND dp.jam_mulai = @jam_mulai " &
-                    "  AND dp.aktif = TRUE " &
-                    "  AND p.status_pemesanan IN ('Menunggu DP', 'DP Terbayar', 'Lunas')"
+            Try
+                Using conn As MySqlConnection = ModKoneksi.BukaKoneksi()
+                    Const sql As String =
+                        "SELECT COUNT(*) FROM detail_pemesanan dp " &
+                        "JOIN pemesanan p ON dp.id_pemesanan = p.id_pemesanan " &
+                        "WHERE dp.id_lapangan = @id_lapangan " &
+                        "  AND dp.tanggal_main = @tanggal_main " &
+                        "  AND dp.jam_mulai = @jam_mulai " &
+                        "  AND dp.aktif = TRUE " &
+                        "  AND p.status_pemesanan IN ('Menunggu DP', 'DP Terbayar', 'Lunas')"
 
-                Using cmd As New MySqlCommand(sql, conn)
-                    cmd.Parameters.AddWithValue("@id_lapangan", idLap)
-                    cmd.Parameters.AddWithValue("@tanggal_main", tglMain.Date)
-                    cmd.Parameters.AddWithValue("@jam_mulai", jamMulai)
+                    Using cmd As New MySqlCommand(sql, conn)
+                        cmd.Parameters.AddWithValue("@id_lapangan", idLap)
+                        cmd.Parameters.AddWithValue("@tanggal_main", tglMain.Date)
+                        cmd.Parameters.AddWithValue("@jam_mulai", jamMulai)
 
-                    Dim count As Long = Convert.ToInt64(cmd.ExecuteScalar())
-                    Return count > 0
+                        Dim count As Long = Convert.ToInt64(cmd.ExecuteScalar())
+                        Return count > 0
+                    End Using
                 End Using
-            End Using
+            Catch ex As Exception
+                ModErrorHandler.LogError(ex, "Gagal memeriksa ketersediaan slot")
+                Throw
+            End Try
         End Function
 
         Private Sub btnClearSlot_Click(sender As Object, e As EventArgs) Handles btnClearSlot.Click
@@ -440,9 +445,10 @@ Namespace Forms
             End If
 
             ' Eksekusi transaksi database secara atomik
-            Using conn As MySqlConnection = ModKoneksi.BukaKoneksi()
-                Using trans As MySqlTransaction = conn.BeginTransaction()
-                    Try
+            Try
+                Using conn As MySqlConnection = ModKoneksi.BukaKoneksi()
+                    Using trans As MySqlTransaction = conn.BeginTransaction()
+                        Try
                         ' 1. Cek ulang anti double-booking di dalam transaksi untuk semua slot yang dipilih
                         For Each r As DataRow In _tabelKeranjang.Rows
                             Dim idLap As Integer = Convert.ToInt32(r("id_lapangan"))
@@ -551,12 +557,19 @@ Namespace Forms
                         ResetFormInput()
                         MuatRiwayatPemesanan()
 
-                    Catch ex As Exception
-                        trans.Rollback()
-                        ModErrorHandler.TampilkanError("Gagal menyimpan transaksi pemesanan. Transaksi telah dibatalkan (Rollback).", ex)
-                    End Try
+                        Catch ex As Exception
+                            Try
+                                trans.Rollback()
+                            Catch
+                                ' Koneksi akan menutup transaksi jika rollback eksplisit gagal.
+                            End Try
+                            ModErrorHandler.TampilkanError("Gagal menyimpan transaksi pemesanan. Transaksi telah dibatalkan (Rollback).", ex)
+                        End Try
+                    End Using
                 End Using
-            End Using
+            Catch ex As Exception
+                ModErrorHandler.TampilkanError("Gagal membuka koneksi atau memulai transaksi pemesanan", ex)
+            End Try
         End Sub
 
         ' =========================================================================
@@ -900,8 +913,9 @@ Namespace Forms
                             End Using
 
                             ' Update status pemesanan menjadi Kedaluwarsa
-                            Const sqlUpdateStatus As String = "UPDATE pemesanan SET status_pemesanan = 'Kedaluwarsa' WHERE id_pemesanan = @id;"
+                            Const sqlUpdateStatus As String = "UPDATE pemesanan SET status_pemesanan = @status WHERE id_pemesanan = @id;"
                             Using cmdUpd As New MySqlCommand(sqlUpdateStatus, conn, trans)
+                                cmdUpd.Parameters.AddWithValue("@status", "Kedaluwarsa")
                                 cmdUpd.Parameters.AddWithValue("@id", idPemesanan)
                                 cmdUpd.ExecuteNonQuery()
                             End Using
@@ -928,4 +942,3 @@ Namespace Forms
     End Class
 
 End Namespace
-

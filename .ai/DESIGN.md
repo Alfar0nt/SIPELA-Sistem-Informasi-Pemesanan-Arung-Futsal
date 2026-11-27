@@ -1,7 +1,7 @@
 # DESIGN — UI Design Specification
 
-> **Versi**: 1.2 — Week 10, Week 11, & Week 12 Deliverable  
-> **Tanggal**: 18 November 2026  
+> **Versi**: 1.3 — Week 10, Week 11, Week 12, & Week 13 Deliverable  
+> **Tanggal**: 27 November 2026  
 > **Style**: Sederhana / Standard Windows Forms
 
 ---
@@ -47,7 +47,7 @@
 │     Username: [________________]    │  ← TextBox txtUsername
 │                                     │
 │     Password: [________________]    │  ← TextBox txtPassword
-│                                     │     PasswordChar = "*"
+│     [ ] Tampilkan Password          │  ← CheckBox chkShowPass
 │              [    LOGIN    ]        │  ← Button btnLogin
 │                                     │
 │     Status: ____________________    │  ← Label lblStatus
@@ -64,34 +64,15 @@
 | MinimizeBox | False |
 | AcceptButton | btnLogin |
 
-### 3.2 `frmMenuUtama`
+### 3.2 `frmMenuUtama` (Flat-UI Main Dashboard — Week 13)
 
-```
-┌──────────────────────────────────────────────────────────┐
-│ ┌──────────────────────────────────────────────────────┐ │
-│ │  SIPELA — Sistem Pemesanan Lapangan Arung Futsal     │ │ ← Panel Header
-│ │  Login sebagai: [NamaLengkap] (Role)                 │ │
-│ └──────────────────────────────────────────────────────┘ │
-│                                                          │
-│  ┌──────────────┐  ┌──────────────┐  ┌──────────────┐   │
-│  │  📋 Master   │  │  👤 Master   │  │  📅 Jadwal   │   │ ← Button grid
-│  │  Lapangan    │  │   Users      │  │  (disabled)  │   │
-│  └──────────────┘  └──────────────┘  └──────────────┘   │
-│  ┌──────────────┐  ┌──────────────┐  ┌──────────────┐   │
-│  │  🛒 Pemesanan│  │  💰 Pembayaran│ │  📊 Laporan  │   │
-│  │  (disabled)  │  │  (disabled)  │  │  (disabled)  │   │
-│  └──────────────┘  └──────────────┘  └──────────────┘   │
-│                                                          │
-│                          [  🚪 Logout  ]                 │ ← Button btnLogout
-└──────────────────────────────────────────────────────────┘
-```
-
-| Property | Value |
-|----------|-------|
-| Size | 700 × 500 |
-| StartPosition | CenterScreen |
-| FormBorderStyle | FixedSingle |
-| MaximizeBox | False |
+- **Layout 3 Region Docked** (`WindowState = Maximized`):
+  - **`pnlSidebar`** (`Dock = Left`, `Width = 230`, `BackColor = #1B365D`): berisi `btnNavDashboard`, `btnNavMasterLapangan`, `btnNavMasterUsers`, `btnNavPemesanan`, `btnNavLaporan` (mengakses Tab 1 Transaksi & Tab 2 Ringkasan Bulanan/Okupansi), serta `btnLogout` (`Dock = Bottom`). Tombol placeholder (`btnPembayaran`, `btnJadwal`) dihapus.
+  - **`pnlHeader`** (`Dock = Top`, `Height = 64`, `BackColor = White`): menampilkan `lblPageTitle` di kiri dan `lblUserInfo` (`User: {NamaLengkap} | Role: {Role}`) di kanan.
+  - **`pnlWorkspace`** (`Dock = Fill`, `BackColor = #F5F7FA`):
+    - 2 KPI Summary Cards: `pnlCardTrx` (`lblTotalTrx` — Total Pemesanan Hari Ini) dan `pnlCardRev` (`lblTotalRevenue` — Total Pendapatan Hari Ini).
+    - `pnlChartBox` berisi `chrSalesTrend` (`WinForms.DataVisualization` Column Chart — Top 5 Lapangan Terlaris), dengan konfigurasi `ChartArea`/`Series`/`Title` di `KonfigurasiChart()` (runtime `frmMenuUtama.vb`) agar `Designer.vb` bebas `With...End With`.
+- **RBAC**: `Owner` melihat semua menu (`Visible = True`); `Admin` hanya melihat `btnNavDashboard` & `btnNavPemesanan` (`btnNavMasterLapangan`, `btnNavMasterUsers`, `btnNavLaporan` -> `Visible = False`).
 
 ### 3.3 `frmMasterLapangan`
 

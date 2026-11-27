@@ -1,6 +1,6 @@
 # SIPELA — Sistem Informasi Pemesanan Lapangan Arung Futsal
 
-> **Tugas Kelompok (Group Assignment) — Week 12: Reporting (Laporan Transaksi, Pendapatan, & Okupansi)**  
+> **Tugas Kelompok (Group Assignment) — Week 13: SHA-256, RBAC, & Dashboard Integration**  
 > **Mata Kuliah**: Pemrograman Desktop (Semester 3)  
 > **Dosen Pengampu**: Tri Luhur Indayanti Sugata, S.ST, M.IM.  
 > **Program Studi**: Sistem Informasi / Informatika, UPN "Veteran" Jawa Timur  
@@ -14,19 +14,19 @@
 
 ---
 
-## 📌 Ringkasan Proyek & Pemenuhan Tugas Week 12
+## 📌 Ringkasan Proyek & Pemenuhan Tugas Week 13
 
-**SIPELA** (Sistem Informasi Pemesanan Lapangan Arung Futsal) adalah aplikasi desktop berbasis **VB.NET Windows Forms (.NET 10)** dan **MySQL** untuk mengelola master data, pemesanan multi-slot, pembayaran DP/pelunasan, serta pelaporan bisnis Arung Futsal (jam operasional 08.00–00.00).
+**SIPELA** (Sistem Informasi Pemesanan Lapangan Arung Futsal) adalah aplikasi desktop berbasis **VB.NET Windows Forms (.NET 10)** dan **MySQL** untuk mengelola master data, pemesanan multi-slot, pembayaran DP/pelunasan, pelaporan bisnis, serta dashboard analitik Arung Futsal (jam operasional 08.00–00.00).
 
-Pada penugasan **Week 12 (Group Assignment — Report)**, kelompok kami telah mengimplementasikan modul pelaporan lengkap pada form **`frmLaporan`** (khusus hak akses **Owner**) yang memenuhi seluruh kriteria rubrik:
+Pada penugasan **Week 13 (SHA-256, RBAC, & Dashboard Integration)**, kelompok kami telah mengimplementasikan integrasi keamanan dan dashboard utama sesuai modul:
 
-| Kriteria Rubrik Penugasan Week 12 | Implementasi pada SIPELA | Lokasi Berkas |
+| Kriteria Modul Week 13 | Implementasi pada SIPELA | Lokasi Berkas |
 |:---|:---|:---|
-| **1. Laporan Berbasis Data Transaksi Sebelumnya** | Form `frmLaporan` dengan **2 Tab**: Tab 1 (*Laporan Transaksi & Pendapatan* dari tabel transaksi Week 11) dan Tab 2 (*Ringkasan Bulanan & Okupansi* dari View `v_laporan_bulanan`). | `SIPELA/Forms/frmLaporan.vb` & `frmLaporan.Designer.vb` |
-| **2. Tampilan Data Relasional Terfilter (`DataGridView`)** | Query `JOIN` 5 tabel (`detail_pemesanan`, `pemesanan`, `lapangan`, `users`, dan agregasi `pembayaran`) dengan filter **Jenis Tanggal** (Tanggal Main / Tanggal Pesan), **Rentang Tanggal**, **Lapangan (dari DB)**, **Status**, dan **Kata Kunci**; ditampilkan rapi di `DataGridView`. | `MuatLaporanTransaksi()` di `frmLaporan.vb` |
-| **3. Agregasi Data (Summary Metrics)** | 5 kartu ringkasan otomatis di Tab 1 (**Total Booking**, **Total Slot Terjual**, **Grand Total Nilai Sewa**, **Total Pembayaran Masuk**, **Sisa Belum Lunas** — bebas *double-counting* multi-slot) serta 4 kartu ringkasan di Tab 2 (**Total Pendapatan**, **Total Transaksi**, **Total Slot Terisi**, **Rata-rata Okupansi %**). | `HitungAgregasiTransaksi()` & `HitungAgregasiBulanan()` |
-| **4. Ekspor File Eksternal & Dokumen Siap Cetak** | **Hybrid**: Ekspor **CSV / Excel-ready** (UTF-8 BOM + metadata + ringkasan agregasi) **DAN** Pratinjau Cetak / **Save to PDF** (`PrintDocument` + `PrintPreviewDialog`) untuk Laporan Transaksi (Landscape multi-halaman), **Struk / Invoice Booking Terpilih** (dinamis per `kode_booking`), dan Ringkasan Bulanan. | `btnExportCsv_Click`, `btnCetakLaporan_Click`, `btnCetakStruk_Click` |
-| **5. Validasi Input & Error Handling** | Validasi rentang tanggal (`Dari <= Sampai`), helper konversi *null-safe* (`DBNull`), penanganan hasil pencarian kosong tanpa *crash* (otomatis menonaktifkan tombol ekspor/cetak), proteksi `IOException` saat menulis CSV, serta pembatasan akses khusus **Owner**. | `frmLaporan.vb`, `frmMenuUtama.vb`, `ModErrorHandler.vb` |
+| **1. Sentralisasi SHA-256 & Login Upgrade** | Fungsi `HashSHA256()` dipusatkan di `ModSecurity.vb` (dipakai oleh `frmLogin` & `frmMasterUsers`), disertai CheckBox `chkShowPass` (*Tampilkan Password*) pada `frmLogin`. | `SIPELA/Modules/ModSecurity.vb`, `frmLogin.vb`, `frmMasterUsers.vb` |
+| **2. Parameterized Queries & Audit Keamanan** | Seluruh perintah SQL (`SELECT`, `INSERT`, `UPDATE`, `DELETE`) menggunakan *Parameterized Queries* (`@param`) dan dibungkus `Try...Catch` agar tahan SQL Injection & tidak *crash*. | `frmLogin.vb`, `frmMasterLapangan.vb`, `frmPemesanan.vb`, `frmLaporan.vb` |
+| **3. Role-Based Access Control (RBAC)** | `ApplyRoleAccess()` mengatur visibilitas menu sidebar: **Owner** mengakses semua modul (Dashboard, Master Lapangan, Master Users, Pemesanan, Laporan + Ringkasan Bulanan); **Admin** hanya Dashboard & Pemesanan. Guard `ModSesi.IsOwner` juga dipasang di form khusus Owner. | `frmMenuUtama.vb`, `frmMasterLapangan.vb`, `frmLaporan.vb` |
+| **4. Flat-UI Main Dashboard & Live KPI** | `frmMenuUtama` di-upgrade ke Flat-UI (Sidebar `#1B365D`, Header Putih, Workspace `#F5F7FA`) dengan 2 kartu KPI hari ini (**Total Pemesanan Hari Ini** & **Total Pendapatan Hari Ini**). | `SIPELA/Forms/frmMenuUtama.vb` & `frmMenuUtama.Designer.vb` |
+| **5. Column Chart & Integrasi Modul** | Grafik kolom **Top 5 Lapangan Terlaris** menggunakan NuGet `WinForms.DataVisualization` (`chrSalesTrend`), auto-refresh setelah menutup dialog form, serta akses langsung ke Master, Pemesanan, dan Laporan Bulanan (`frmLaporan`). | `SIPELA/SIPELA.vbproj`, `frmMenuUtama.vb` |
 
 ---
 
@@ -39,6 +39,7 @@ Pada penugasan **Week 12 (Group Assignment — Report)**, kelompok kami telah me
 | **Bahasa Pemrograman** | Visual Basic .NET (VB.NET) |
 | **Database Server** | MySQL Server 8.0+ / MariaDB (Port default `3306`) |
 | **Database Driver** | `MySql.Data` (Connector/NET v26.10.0 via NuGet) |
+| **Charting** | `WinForms.DataVisualization` (via NuGet) |
 | **Reporting & Export** | `System.Drawing.Printing.PrintDocument` + `PrintPreviewDialog` + Native UTF-8 BOM CSV |
 
 ---
@@ -59,18 +60,18 @@ dotnet run --project SIPELA\SIPELA.vbproj
 Atau buka `SIPELA\SIPELA.slnx` di **Visual Studio** lalu tekan **F5**.
 
 ### 🔑 Akun Demo Pengujian
-| Role | Username | Password | Hak Akses |
+| Role | Username | Password | Hak Akses (RBAC Week 13) |
 |:---|:---|:---|:---|
-| **Owner** | `owner` | `owner123` | Akses Penuh: Master Lapangan, Master Users, Transaksi Pemesanan, **Laporan Pendapatan & Okupansi**, dan Logout |
-| **Admin** | `admin` | `admin123` | Akses Operasional: Master Lapangan, Transaksi Pemesanan, dan Logout *(Master Users & Laporan dinonaktifkan)* |
+| **Owner** | `owner` | `owner123` | Akses Penuh: Dashboard (KPI & Chart), Master Lapangan, Master Users, Transaksi Pemesanan, **Laporan Pendapatan & Okupansi Bulanan**, dan Logout |
+| **Admin** | `admin` | `admin123` | Akses Terbatas: Dashboard (KPI & Chart), Transaksi Pemesanan, dan Logout *(Master Lapangan, Master Users, & Laporan disembunyikan)* |
 
 ---
 
-## 📹 PANDUAN & SKRIP VIDEO DEMONSTRASI (FOKUS LAPORAN WEEK 12)
+## 📹 PANDUAN & SKRIP VIDEO DEMONSTRASI (FOKUS WEEK 13)
 
 > [!IMPORTANT]
-> Ketentuan video demonstrasi Week 12:
-> - **Fokus materi**: Eksklusif pada fitur baru **Form Laporan (`frmLaporan`)** Week 12.
+> Ketentuan video demonstrasi Week 13:
+> - **Fokus materi**: Implementasi **SHA-256 (`ModSecurity`), SQL Injection Defense, RBAC, dan Flat-UI Dashboard Integration** (serta akses Laporan Bulanan).
 > - **Durasi target**: Singkat & padat (~3 hingga 3,5 menit, maksimal 5 menit).
 > - **Ketentuan kamera**: Seluruh anggota kelompok (**Dhiar, Helder, Yiska**) **wajib on-cam**.
 > - **Penyampaian Yiska**: Dalam **Bahasa Inggris** (*English*) karena merupakan mahasiswa internasional.
@@ -79,24 +80,24 @@ Atau buka `SIPELA\SIPELA.slnx` di **Visual Studio** lalu tekan **F5**.
 
 ### ⏱️ Timeline Pembagian Tugas Video
 
-| No | Pembicara | Alokasi Waktu | Fokus Materi (Hanya Fitur Laporan Week 12) |
+| No | Pembicara | Alokasi Waktu | Fokus Materi (Week 13: Security, RBAC, & Dashboard) |
 |:---:|:---|:---:|:---|
-| **1** | **Dhiaurrahman Rabbani (Dhiar)** | `00:00 - 01:10`<br>*(1m 10s)* | Pembukaan, Hak Akses Khusus Owner, Query Relasional 5 Tabel + View `v_laporan_bulanan`, serta Validasi & Null-Safe Error Handling. |
-| **2** | **Helder Abel Freitas (Helder)** | `01:10 - 02:25`<br>*(1m 15s)* | Demo Tab 1 (`frmLaporan`): Filter Relasional & Validasi Tanggal, Data Kosong Aman, 5 Kartu Agregasi Realtime, dan Export CSV / Excel. |
-| **3** | **Ifaliantsoa Shearia Yiska (Yiska)** | `02:25 - 03:40`<br>*(1m 15s)* | Demo Printable Reports & Tab 2 *(in English)*: Print Preview / PDF Report, Dynamic Booking Invoice (`Cetak Struk Booking`), Monthly Revenue & Occupancy (`v_laporan_bulanan`), and Closing. |
+| **1** | **Dhiaurrahman Rabbani (Dhiar)** | `00:00 - 01:10`<br>*(1m 10s)* | Pembukaan, `ModSecurity.vb` (SHA-256), `chkShowPass` di `frmLogin`, serta uji *Invalid Password* & *SQL Injection Defense* (`' OR '1'='1`). |
+| **2** | **Helder Abel Freitas (Helder)** | `01:10 - 02:20`<br>*(1m 10s)* | Demo **Flat-UI Dashboard & RBAC** (`frmMenuUtama`): perbandingan login **Admin** (hanya Dashboard & Pemesanan) vs **Owner** (semua menu tampil) & *Safe Logout*. |
+| **3** | **Ifaliantsoa Shearia Yiska (Yiska)** | `02:20 - 03:30`<br>*(1m 10s)* | Demo **Live KPI Cards, Chart, & Monthly Report** *(in English)*: KPI hari ini, Column Chart Top 5 Lapangan, auto-refresh setelah transaksi, Laporan Bulanan (`frmLaporan`), & Closing. |
 
 ```mermaid
 flowchart LR
     subgraph G1["1. Dhiar (00:00 - 01:10)"]
-        D1["Pembuka & Akses Owner"] --> D2["Query Relasional & Validasi"]
+        D1["ModSecurity SHA-256 & Show Pass"] --> D2["Uji Invalid Login & SQL Injection"]
     end
 
-    subgraph G2["2. Helder (01:10 - 02:25)"]
-        H1["Filter, Agregasi & Validasi UI"] --> H2["Export CSV / Excel"]
+    subgraph G2["2. Helder (01:10 - 02:20)"]
+        H1["Flat-UI Dashboard & Sidebar"] --> H2["RBAC Admin vs Owner & Logout"]
     end
 
-    subgraph G3["3. Yiska (02:25 - 03:40)"]
-        Y1["Print PDF & Struk Booking"] --> Y2["Tab Okupansi & Closing"]
+    subgraph G3["3. Yiska (02:20 - 03:30)"]
+        Y1["KPI Cards & Top 5 Chart Refresh"] --> Y2["Monthly Report & Closing"]
     end
 
     G1 --> G2 --> G3
@@ -106,56 +107,52 @@ flowchart LR
 
 ### 🎬 Skrip Percakapan Video (Ringkas & Padat)
 
-#### BAGIAN 1: PEMBUKAAN, HAK AKSES, QUERY RELASIONAL, & VALIDASI
+#### BAGIAN 1: SENTRALISASI SHA-256, SHOW PASSWORD, & SQL INJECTION DEFENSE
 **Pembicara**: **Dhiaurrahman Rabbani Harianto (Dhiar)**  
 **Durasi**: `00:00 - 01:10` (1 menit 10 detik)  
-**Tampilan Layar**: On-cam Dhiar + Demo Role Access (`frmMenuUtama`) + Kode `frmLaporan.vb` (query JOIN & helper null-safe).
+**Tampilan Layar**: On-cam Dhiar + Kode `ModSecurity.vb` & `frmLogin.vb` + Demo Login (`chkShowPass`, salah password, `' OR '1'='1`).
 
-* **(00:00 - 00:25) [Pembukaan & Hak Akses Khusus Owner]**
+* **(00:00 - 00:30) [Pembukaan & `ModSecurity.vb`]**
   > *"Halo Bu Tri Luhur dan rekan-rekan. Kami dari Kelompok Internasional Pemrograman Desktop: saya Dhiaurrahman Rabbani, Helder Abel Freitas, dan Ifaliantsoa Shearia Yiska.*  
-  > *Pada video ini, kami mendemonstrasikan fitur baru Week 12 pada **SIPELA**, yaitu **Form Laporan Pendapatan, Transaksi, & Okupansi (`frmLaporan`)** yang hanya dapat diakses oleh **Owner** — sementara pada akun Admin tombol Laporan otomatis dinonaktifkan."*
+  > *Pada video Week 13 ini, kami mendemonstrasikan integrasi keamanan **SHA-256**, **Parameterized Queries**, **RBAC**, dan **Flat-UI Main Dashboard** pada aplikasi **SIPELA**.*  
+  > *Pertama, fungsi hashing SHA-256 kini dipusatkan di `ModSecurity.HashSHA256` dan digunakan oleh `frmLogin` serta `frmMasterUsers`."*
 
-* **(00:25 - 01:10) [Query Relasional, View Okupansi, & Error Handling]**
-  > *(Tampilkan sekilas kode query & helper di `frmLaporan.vb`)*  
-  > *"Secara teknis, Tab 1 menggabungkan 5 tabel transaksi Week 11 (`detail_pemesanan`, `pemesanan`, `lapangan`, `users`, dan agregasi `pembayaran`) menggunakan parameterized query. Tab 2 memanfaatkan database View `v_laporan_bulanan` lengkap dengan fallback query.*  
-  > *Untuk mencegah crash, kami menambahkan validasi rentang tanggal, helper konversi null-safe untuk `DBNull`, serta kalkulasi berbasis `HashSet` agar pembayaran pada booking multi-slot tidak terhitung ganda. Selanjutnya, demo filter, agregasi, dan ekspor CSV akan dibawakan oleh Helder."*
+* **(00:30 - 01:10) [Demo `chkShowPass`, Invalid Login, & SQL Injection Defense]**
+  > *(Demo centang `Tampilkan Password`, masukkan password salah, lalu masukkan `' OR '1'='1`)*  
+  > *"Di form Login, kami menambahkan checkbox **Tampilkan Password** (`chkShowPass`). Jika password salah dimasukkan, sistem menolaknya dengan aman. Dan saat kita uji input SQL Injection `' OR '1'='1`, autentikasi tetap ditolak karena seluruh query memakai **Parameterized Queries** (`@user`). Selanjutnya, demo RBAC dan Dashboard akan dijelaskan oleh Helder."*
 
 ---
 
-#### BAGIAN 2: FILTER RELASIONAL, AGREGASI METRIK, & EXPORT CSV / EXCEL
+#### BAGIAN 2: FLAT-UI DASHBOARD & ROLE-BASED ACCESS CONTROL (RBAC)
 **Pembicara**: **Helder Abel Freitas (Helder)**  
-**Durasi**: `01:10 - 02:25` (1 menit 15 detik)  
-**Tampilan Layar**: On-cam Helder + Aplikasi SIPELA (`frmLaporan` Tab 1) + Hasil file CSV di Excel.
+**Durasi**: `01:10 - 02:20` (1 menit 10 detik)  
+**Tampilan Layar**: On-cam Helder + Login `admin` vs `owner` di `frmMenuUtama`.
 
-* **(01:10 - 01:50) [Demo Filter, Validasi Error, & Kartu Agregasi]**
-  > *(Login sebagai Owner -> Klik tombol Laporan Pendapatan & Okupansi)*  
-  > *"Terima kasih Dhiar. Saya Helder Abel Freitas. Pada Tab 1 **Laporan Transaksi & Pendapatan**, DataGridView langsung menampilkan data relasional hasil transaksi Week 11.*  
-  > *Kita bisa memfilter berdasarkan Tanggal Main atau Tanggal Pesan, rentang tanggal, ComboBox Lapangan dari database, status pemesanan, maupun pencarian kata kunci.*  
-  > *Jika kita masukkan tanggal awal lebih besar dari tanggal akhir, sistem menampilkan peringatan validasi tanpa crash. Jika hasil pencarian kosong, kartu ringkasan otomatis di-reset ke 0 dan tombol ekspor/cetak dinonaktifkan.*  
-  > *Saat filter valid, 5 kartu agregasi langsung menghitung **Total Booking**, **Total Slot**, **Grand Total Nilai Sewa**, **Total Pembayaran Masuk**, dan **Sisa Belum Lunas**."*
+* **(01:10 - 01:45) [Demo Login Admin (RBAC Terbatas)]**
+  > *(Login sebagai `admin` / `admin123`)*  
+  > *"Terima kasih Dhiar. Saya Helder Abel Freitas. Sekarang kita lihat tampilan baru **Flat-UI Dashboard** pada `frmMenuUtama` dengan Sidebar navigasi kiri, Header user aktif di atas, dan area KPI di tengah.*  
+  > *Saat login sebagai **Admin**, header menampilkan `Role: Admin`. Sesuai aturan RBAC Week 13, tombol **Master Lapangan**, **Master Users**, dan **Laporan** otomatis disembunyikan (`Visible = False`), sehingga Admin hanya bisa mengakses **Dashboard** dan **Transaksi Pemesanan**."*
 
-* **(01:50 - 02:25) [Demo Export CSV / Excel]**
-  > *(Klik tombol **Export CSV / Excel** -> simpan -> buka sekilas file CSV)*  
-  > *"Sekarang kita klik **Export CSV / Excel**. File tersimpan dalam format UTF-8 BOM sehingga saat dibuka di Microsoft Excel, kolom tabel, metadata filter, dan blok ringkasan agregasi langsung tersusun rapi.*  
-  > *Selanjutnya, demo cetak dokumen PDF, Struk Booking, dan Ringkasan Bulanan akan dijelaskan oleh Yiska in English."*
+* **(01:45 - 02:20) [Demo Safe Logout & Login Owner (Akses Penuh)]**
+  > *(Klik Logout -> Konfirmasi Ya -> Login sebagai `owner` / `owner123`)*  
+  > *"Kita klik **Logout** yang akan membersihkan sesi dan kembali ke `frmLogin` tanpa menutup aplikasi. Sekarang kita login sebagai **Owner** — header berubah menjadi `Role: Owner`, dan seluruh menu sidebar (**Master Lapangan**, **Master Users**, **Pemesanan**, dan **Laporan**) langsung tampil lengkap. Selanjutnya, demo Live KPI, Grafik, dan Laporan Bulanan akan dibawakan oleh Yiska in English."*
 
 ---
 
-#### BAGIAN 3: PRINT PREVIEW / PDF, STRUK BOOKING, OKUPANSI BULANAN, & CLOSING (ENGLISH SCRIPT)
+#### BAGIAN 3: LIVE KPI, COLUMN CHART, MONTHLY REPORT, & CLOSING (ENGLISH SCRIPT)
 **Speaker**: **Ifaliantsoa Shearia Yiska F. (Yiska)**  
-**Duration**: `02:25 - 03:40` (1 minute 15 seconds)  
-**On-Screen Display**: On-cam Yiska + Running SIPELA (`frmLaporan` Print Preview, Booking Invoice, & Tab 2).
+**Duration**: `02:20 - 03:30` (1 minute 10 seconds)  
+**On-Screen Display**: On-cam Yiska + Dashboard KPI & Chart + `frmPemesanan` (input order baru) + `frmLaporan` (Tab 2 Ringkasan Bulanan).
 
-* **(02:25 - 03:15) [Print Preview / PDF, Dynamic Booking Invoice, & Monthly Occupancy Tab]**
-  > *(Click **Cetak / PDF Laporan**, then select a row and click **Cetak Struk Booking**, then switch to Tab 2)*  
-  > *"Thank you Helder. Hello everyone, I am Ifaliantsoa Shearia Yiska. Besides CSV export, SIPELA provides built-in printable documents:*  
-  > *1. **Transaction Report Preview**: Clicking **Cetak / PDF Laporan** opens a formatted Landscape preview with automatic multi-page pagination and summary totals, ready to print or save as PDF.*  
-  > *2. **Dynamic Booking Invoice**: Selecting any transaction and clicking **Cetak Struk Booking** dynamically generates a complete receipt for that booking code, showing customer info, all reserved court slots, payment history, and remaining balance.*  
-  > *3. **Monthly Summary & Occupancy (Tab 2)**: Switching to Tab 2 displays monthly revenue, transaction counts, filled slots, and occupancy percentage from `v_laporan_bulanan`, complete with year filtering, CSV export, and PDF print preview."*
+* **(02:20 - 03:05) [Live KPI Cards, Top 5 Chart, Auto-Refresh, & Monthly Report]**
+  > *(Show KPI cards & `chrSalesTrend`, open `frmPemesanan` to create a booking, close it to show auto-refresh, then open `frmLaporan` Tab 2)*  
+  > *"Thank you Helder. Hello everyone, I am Ifaliantsoa Shearia Yiska. On the Dashboard canvas, SIPELA displays two live KPI cards for today's activity—**Total Pemesanan Hari Ini** and **Total Pendapatan Hari Ini**—alongside a **Top 5 Lapangan Terlaris** column chart powered by `WinForms.DataVisualization`.*  
+  > *When we record a new booking in **Pemesanan** and return to the Dashboard, both KPI cards and the bar chart refresh automatically.*  
+  > *Additionally, Owners can open **Laporan** from the sidebar to view detailed transactions and the **Ringkasan Bulanan & Okupansi** tab."*
 
-* **(03:15 - 03:40) [Week 12 Summary & Closing]**
+* **(03:05 - 03:30) [Week 13 Summary & Closing]**
   > *(Show all 3 members on camera)*  
-  > *"To wrap up Week 12, our team has successfully delivered an Owner-only relational reporting module with dynamic filtering, accurate summary aggregations, Excel-ready CSV export, printable PDF reports & invoices, and robust input validation.*  
+  > *"To summarize Week 13, SIPELA now integrates centralized SHA-256 authentication, SQL Injection defense, strict Owner vs. Admin RBAC, and a live Flat-UI Dashboard with analytical charting.*  
   > *Thank you very much for watching!"*
 
 ---
@@ -188,6 +185,7 @@ SIPELA-Sistem-Informasi-Pemesanan-Arung-Futsal/
 │   │   ├── ModAutoNumber.vb              # Penomoran otomatis atomik via SP & MySqlTransaction
 │   │   ├── ModErrorHandler.vb            # Penanganan error & logger
 │   │   ├── ModKoneksi.vb                 # Koneksi database MySQL reusable
+│   │   ├── ModSecurity.vb                # Sentralisasi hash SHA-256 (HashSHA256)
 │   │   ├── ModSesi.vb                    # State sesi & role pengguna aktif
 │   │   └── ModUIHelper.vb                # Icon tombol 16×16 & perataan UI
 │   ├── Resources/Icons/                  # Asset Icon 16×16 px untuk tombol CRUD
@@ -195,5 +193,5 @@ SIPELA-Sistem-Informasi-Pemesanan-Arung-Futsal/
 │       ├── Application.Designer.vb       # Startup form (frmLogin)
 │       └── Application.myapp
 ├── AGENTS.md                             # Pedoman aturan agen pengembang
-└── README.md                             # Dokumentasi proyek & skrip video demo Week 12
+└── README.md                             # Dokumentasi proyek & skrip video demo Week 13
 ```

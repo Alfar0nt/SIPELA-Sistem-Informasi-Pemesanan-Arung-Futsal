@@ -170,7 +170,7 @@ Namespace Forms
             If Not ValidasiInput(True) Then Return
 
             Dim user As String = txtUsername.Text.Trim()
-            Dim passHash As String = frmLogin.HitungSHA256(txtPassword.Text)
+            Dim passHash As String = ModSecurity.HashSHA256(txtPassword.Text)
             Dim nama As String = txtNamaLengkap.Text.Trim()
             Dim role As String = cmbRole.Text.Trim()
             Dim aktif As Boolean = chkAktif.Checked
@@ -266,7 +266,7 @@ Namespace Forms
                     Using cmdUpdate As New MySqlCommand(sqlUpdate, conn)
                         cmdUpdate.Parameters.AddWithValue("@user", user)
                         If Not String.IsNullOrEmpty(passBaru) Then
-                            cmdUpdate.Parameters.AddWithValue("@hash", frmLogin.HitungSHA256(passBaru))
+                            cmdUpdate.Parameters.AddWithValue("@hash", ModSecurity.HashSHA256(passBaru))
                         End If
                         cmdUpdate.Parameters.AddWithValue("@nama", nama)
                         cmdUpdate.Parameters.AddWithValue("@role", role)

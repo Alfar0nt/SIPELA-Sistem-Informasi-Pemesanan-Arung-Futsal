@@ -1,7 +1,7 @@
 # PRD — SIPELA (Sistem Pemesanan Lapangan Arung Futsal)
 
-> **Versi**: 1.2 — Week 10, Week 11, & Week 12 Deliverable  
-> **Tanggal**: 18 November 2026  
+> **Versi**: 1.3 — Week 10, Week 11, Week 12, & Week 13 Deliverable  
+> **Tanggal**: 27 November 2026  
 > **Mata Kuliah**: Pemrograman Desktop — Semester 3  
 > **Dosen**: Tri Luhur Indayanti Sugata, S.ST, M.IM.  
 > **Kelompok International**:
@@ -35,6 +35,7 @@ Arung Futsal adalah usaha penyewaan lapangan futsal yang beroperasi setiap hari 
 | **Week 10** | **Master Data Form 1 & 2** | `frmMasterLapangan` (CRUD + ComboBox DB `jenis_lantai` + Soft/Hard Delete proteksi FK) & `frmMasterUsers` (CRUD + SHA-256 + proteksi akun aktif & FK). |
 | **Week 11** | **Form Transaksi Master-Detail (`frmPemesanan`)** | 2 Tab (Input Pemesanan Multi-Slot & Riwayat Manajemen CRUD), ComboBox DB (`lapangan` & `users`), penomoran otomatis atomik (`BKG-YYYYMMDD-XXXX` & `PAY-YYYYMMDD-XXXX`), validasi anti *double-booking*, perhitungan otomatis Grand Total & DP 30%, opsi langsung catat DP, serta penyimpanan atomik via `MySqlTransaction`. |
 | **Week 12** | **Form Laporan Pendapatan & Okupansi (`frmLaporan`)** | 2 Tab (Tab 1: Laporan Relasional Transaksi & Pendapatan terfilter + 5 kartu agregasi + Cetak Struk/Invoice Booking; Tab 2: Ringkasan Bulanan & Okupansi dari View `v_laporan_bulanan`), Ekspor CSV/Excel (UTF-8 BOM), dan Pratinjau Cetak / Save to PDF (`PrintDocument`). Khusus **Owner**. |
+| **Week 13** | **SHA-256 Centralization, RBAC, & Flat-UI Dashboard** | Sentralisasi hashing di `ModSecurity.vb` (`HashSHA256`), penambahan `chkShowPass` di `frmLogin`, integrasi NuGet `WinForms.DataVisualization`, upgrade `frmMenuUtama` menjadi Flat-UI Dashboard (Sidebar, Header, 2 KPI Cards hari ini, Column Chart Top 5 Lapangan Terlaris, auto-refresh), serta RBAC ketat (`Owner`: semua menu; `Admin`: Dashboard & `frmPemesanan` saja). |
 
 ### 2.2 Yang Belum Diimplementasikan (Final Project / Future)
 
@@ -48,11 +49,12 @@ Arung Futsal adalah usaha penyewaan lapangan futsal yang beroperasi setiap hari 
 
 | Fitur / Form | Owner | Admin | Keterangan |
 |---|:---:|:---:|---|
-| `frmLogin` | ✅ | ✅ | Autentikasi SHA-256 & brute-force protection |
-| `frmMasterLapangan` | ✅ | ✅ | Manajemen data lapangan & tarif sewa |
+| `frmLogin` | ✅ | ✅ | Autentikasi SHA-256 (`ModSecurity`), `chkShowPass`, & brute-force protection |
+| `frmMenuUtama` (Dashboard) | ✅ | ✅ | Flat-UI Dashboard: KPI hari ini & Column Chart Top 5 Lapangan |
+| `frmMasterLapangan` | ✅ | ❌ | Khusus Owner (RBAC Week 13 — manajemen data lapangan & tarif sewa) |
 | `frmMasterUsers` | ✅ | ❌ | Khusus Owner (manajemen akun kasir/owner) |
 | `frmPemesanan` | ✅ | ✅ | Transaksi pemesanan multi-slot, DP, pelunasan, pembatalan |
-| `frmLaporan` | ✅ | ❌ | **Khusus Owner** (Laporan transaksi, pendapatan, okupansi, ekspor & cetak) |
+| `frmLaporan` | ✅ | ❌ | **Khusus Owner** (Laporan transaksi, pendapatan, okupansi bulanan, ekspor & cetak) |
 | Logout | ✅ | ✅ | Bersihkan sesi & kembali ke `frmLogin` |
 
 ---
@@ -77,4 +79,5 @@ Arung Futsal adalah usaha penyewaan lapangan futsal yang beroperasi setiap hari 
 - [x] `frmLogin`, `frmMenuUtama`, `frmMasterLapangan`, `frmMasterUsers` (Week 10)
 - [x] `frmPemesanan` Master-Detail CRUD, multi-slot, anti double-booking, transaksi atomik (Week 11)
 - [x] `frmLaporan` relasional terfilter, agregasi metrik, ekspor CSV/Excel, Print Preview / PDF + Struk Booking, khusus Owner (Week 12)
+- [x] `ModSecurity.vb`, `chkShowPass` di `frmLogin`, Flat-UI Dashboard `frmMenuUtama` (KPI Cards + Column Chart `WinForms.DataVisualization`), dan RBAC Week 13 (Week 13)
 - [x] Semua form kompatibel dengan Visual Studio WinForms Designer & lolos `dotnet build` dengan 0 error, 0 warning

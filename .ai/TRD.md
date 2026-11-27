@@ -1,7 +1,7 @@
 # TRD — Technical Requirements Document
 
-> **Versi**: 1.2 — Week 10, Week 11, & Week 12 Deliverable  
-> **Tanggal**: 18 November 2026
+> **Versi**: 1.3 — Week 10, Week 11, Week 12, & Week 13 Deliverable  
+> **Tanggal**: 27 November 2026
 
 ---
 
@@ -15,7 +15,8 @@
 | **IDE** | Visual Studio 2022+ / .NET CLI | `SIPELA.slnx` |
 | **Database** | MySQL / MariaDB | Running di `localhost:3306` (`arung_futsal`) |
 | **DB Connector** | `MySql.Data` (Connector/NET) | NuGet `v26.10.0` |
-| **Hashing** | `System.Security.Cryptography` (SHA-256) | Built-in .NET |
+| **Hashing** | `System.Security.Cryptography` (SHA-256) | Terpusat di `ModSecurity.HashSHA256` |
+| **Charting** | `WinForms.DataVisualization` (NuGet) | `System.Windows.Forms.DataVisualization.Charting` |
 | **Reporting & Export** | `System.Drawing.Printing.PrintDocument` + `PrintPreviewDialog` + Native UTF-8 BOM CSV Exporter | 0 dependency eksternal, 100% stabil di .NET 10 |
 | **OS** | Windows 11 | — |
 
@@ -36,7 +37,7 @@
 │  Business Logic & Utility Layer (Modules)                      │
 │  ┌──────────────┐ ┌───────────────────┐ ┌────────────────────┐ │
 │  │ ModKoneksi   │ │ ModAutoNumber     │ │ ModErrorHandler    │ │
-│  │ ModSesi      │ │ ModUIHelper       │ │                    │ │
+│  │ ModSesi      │ │ ModUIHelper       │ │ ModSecurity        │ │
 │  └──────────────┘ └───────────────────┘ └────────────────────┘ │
 ├────────────────────────────────────────────────────────────────┤
 │  Data Layer (MySQL via MySql.Data)                             │
@@ -82,6 +83,7 @@ SIPELA-Sistem-Informasi-Pemesanan-Arung-Futsal/
 │   │   ├── ModAutoNumber.vb              # Atomic BKG/PAY auto-number + MySqlTransaction
 │   │   ├── ModErrorHandler.vb            # Error dialogs & logging
 │   │   ├── ModSesi.vb                    # Active user session & role checks
+│   │   ├── ModSecurity.vb                # Centralized SHA-256 hashing (HashSHA256)
 │   │   └── ModUIHelper.vb                # Standard 16×16 button icons & alignment
 │   ├── Resources/Icons/                  # 16×16 PNG icons (insert, update, delete, clear, deactivate)
 │   └── My Project/
@@ -126,6 +128,7 @@ SIPELA-Sistem-Informasi-Pemesanan-Arung-Futsal/
 - **`ModAutoNumber.vb`**: Memanggil `sp_nomor_berikutnya` dengan dukungan `MySqlTransaction` dan 2 lapis fallback query.
 - **`ModErrorHandler.vb`**: Wrapper `TampilkanError`, `TampilkanPeringatan`, `TampilkanInfo`, `Konfirmasi`, dan pencatatan log error.
 - **`ModSesi.vb`**: Menyimpan `IdUser`, `Username`, `NamaLengkap`, `Role`, serta properti `IsLoggedIn`, `IsOwner`, `IsAdmin`.
+- **`ModSecurity.vb`**: Sentralisasi `HashSHA256(rawText)` menggunakan `System.Security.Cryptography.SHA256` dengan output 64 karakter hex lowercase.
 - **`ModUIHelper.vb`**: Memuat icon PNG 16×16 px lokal (dengan fallback GDI+) dan menerapkan properti tombol (`ImageAlign = MiddleCenter`, `TextAlign = MiddleRight`, `TextImageRelation = ImageBeforeText`).
 
 ---
@@ -151,5 +154,5 @@ SIPELA-Sistem-Informasi-Pemesanan-Arung-Futsal/
 |---|---|
 | **Password & Auth** | SHA-256 hash + lock 15 menit setelah 5× gagal login |
 | **SQL Injection** | 100% Parameterized queries (`@parameter`) |
-| **Role-Based Access** | `frmMasterUsers` dan `frmLaporan` dibatasi khusus **Owner** (dijaga di `frmMenuUtama` sekaligus di `Form_Load` masing-masing form) |
-| **NuGet: `MySql.Data` v26.10.0** | Terpasang di `SIPELA.vbproj` |
+| **Role-Based Access** | `frmMasterLapangan`, `frmMasterUsers`, dan `frmLaporan` dibatasi khusus **Owner** (disembunyikan via `Visible = False` di `frmMenuUtama` sekaligus dijaga di `Form_Load` masing-masing form); `Admin` hanya mengakses Dashboard & `frmPemesanan` |
+| **NuGet Packages** | `MySql.Data` v26.10.0 & `WinForms.DataVisualization` terpasang di `SIPELA.vbproj` |

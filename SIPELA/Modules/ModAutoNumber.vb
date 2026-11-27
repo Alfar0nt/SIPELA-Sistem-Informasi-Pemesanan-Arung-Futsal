@@ -15,6 +15,10 @@ Public Module ModAutoNumber
                                          jenis As String,
                                          tanggal As DateTime,
                                          Optional transaksi As MySqlTransaction = Nothing) As Integer
+        If jenis <> "BKG" AndAlso jenis <> "PAY" Then
+            Throw New ArgumentException("Jenis nomor otomatis tidak valid.", "jenis")
+        End If
+
         Try
             Using cmd As New MySqlCommand("sp_nomor_berikutnya", koneksi, transaksi)
                 cmd.CommandType = CommandType.StoredProcedure
@@ -33,34 +37,38 @@ Public Module ModAutoNumber
             End Using
         Catch
             ' Fallback query langsung jika SP belum terpasang
+        End Try
+
+        Try
+            Dim sqlFallback As String = "SELECT COALESCE(MAX(nomor_terakhir), 0) + 1 FROM penomoran WHERE jenis = @jenis AND tanggal = @tanggal"
+            Using cmd As New MySqlCommand(sqlFallback, koneksi, transaksi)
+                cmd.Parameters.AddWithValue("@jenis", jenis)
+                cmd.Parameters.AddWithValue("@tanggal", tanggal.Date)
+                Dim res As Object = cmd.ExecuteScalar()
+                If res IsNot Nothing AndAlso Not DBNull.Value.Equals(res) Then
+                    Return Convert.ToInt32(res)
+                End If
+            End Using
+        Catch
+            ' Fallback kedua jika tabel penomoran belum dibuat: estimasi dari tabel pemesanan/pembayaran
             Try
-                Dim sqlFallback As String = "SELECT COALESCE(MAX(nomor_terakhir), 0) + 1 FROM penomoran WHERE jenis = @jenis AND tanggal = @tanggal"
-                Using cmd As New MySqlCommand(sqlFallback, koneksi, transaksi)
-                    cmd.Parameters.AddWithValue("@jenis", jenis)
-                    cmd.Parameters.AddWithValue("@tanggal", tanggal.Date)
+                Dim sqlEst As String = If(
+                    jenis = "BKG",
+                    "SELECT COALESCE(MAX(id_pemesanan), 0) + 1 FROM pemesanan",
+                    "SELECT COALESCE(MAX(id_pembayaran), 0) + 1 FROM pembayaran"
+                )
+                Using cmd As New MySqlCommand(sqlEst, koneksi, transaksi)
                     Dim res As Object = cmd.ExecuteScalar()
                     If res IsNot Nothing AndAlso Not DBNull.Value.Equals(res) Then
                         Return Convert.ToInt32(res)
                     End If
                 End Using
-            Catch
-                ' Fallback kedua jika tabel penomoran belum dibuat: estimasi dari tabel pemesanan/pembayaran
-                Try
-                    Dim tabelTarget As String = If(jenis = "BKG", "pemesanan", "pembayaran")
-                    Dim idCol As String = If(jenis = "BKG", "id_pemesanan", "id_pembayaran")
-                    Dim sqlEst As String = "SELECT COALESCE(MAX(" & idCol & "), 0) + 1 FROM " & tabelTarget
-                    Using cmd As New MySqlCommand(sqlEst, koneksi, transaksi)
-                        Dim res As Object = cmd.ExecuteScalar()
-                        If res IsNot Nothing AndAlso Not DBNull.Value.Equals(res) Then
-                            Return Convert.ToInt32(res)
-                        End If
-                    End Using
-                Catch
-                    Return 1
-                End Try
+            Catch exFallback As Exception
+                Throw New InvalidOperationException("Gagal membuat nomor otomatis dari seluruh sumber nomor.", exFallback)
             End Try
         End Try
-        Return 1
+
+        Throw New InvalidOperationException("Prosedur nomor otomatis tidak mengembalikan nomor yang valid.")
     End Function
 
     ''' <summary>
@@ -74,4 +82,3 @@ Public Module ModAutoNumber
     End Function
 
 End Module
-

@@ -1,7 +1,7 @@
 # IMPLEMENTATION-PLAN — Rencana Implementasi
 
-> **Versi**: 1.2 — Week 10, Week 11, & Week 12 Deliverable  
-> **Tanggal**: 18 November 2026  
+> **Versi**: 1.3 — Week 10, Week 11, Week 12, & Week 13 Deliverable  
+> **Tanggal**: 27 November 2026  
 > **Status**: Selesai Diimplementasikan (Terverifikasi `dotnet build` — 0 Warning, 0 Error)
 
 ---
@@ -194,6 +194,23 @@ Total **10 fase**, diurutkan berdasarkan dependensi. Seluruh fase 1 s.d. 10 (Wee
 | 10.8 | Integrasi Menu Utama (Owner Only) | Unmute `btnLaporan` di `frmMenuUtama`, aktifkan khusus `ModSesi.IsOwner`, plus guard role di `frmLaporan_Load` | [x] Selesai | `SIPELA/Forms/frmMenuUtama.vb`, `frmMenuUtama.Designer.vb` |
 
 **Checkpoint**: Form Laporan Week 12 berhasil dikompilasi dengan 0 error dan 0 warning serta siap dibuka di WinForms Designer Visual Studio. [x]
+
+---
+
+## Fase 11: SHA-256 Centralization, RBAC, & Flat-UI Dashboard (`frmMenuUtama`) — Week 13
+
+**Tujuan**: Sentralisasi modul SHA-256 (`ModSecurity`), upgrade `frmLogin` (`chkShowPass`), upgrade `frmMenuUtama` menjadi Flat-UI Dashboard dengan KPI & Column Chart (`WinForms.DataVisualization`), penerapan RBAC ketat sesuai modul, serta audit Parameterized Queries & Error Handling.
+
+| # | Task | Detail | Status | File Output |
+|---|------|--------|--------|-------------|
+| 11.1 | `ModSecurity.vb` | Sentralisasi `HashSHA256()` & refaktor `frmLogin.vb` serta `frmMasterUsers.vb` | [x] Selesai | `SIPELA/Modules/ModSecurity.vb`, `frmLogin.vb`, `frmMasterUsers.vb` |
+| 11.2 | `chkShowPass` Login | CheckBox "Tampilkan Password" pada `frmLogin` untuk toggle password mask | [x] Selesai | `SIPELA/Forms/frmLogin.Designer.vb`, `frmLogin.vb` |
+| 11.3 | NuGet Charting | Tambah paket `WinForms.DataVisualization` ke `SIPELA.vbproj` | [x] Selesai | `SIPELA/SIPELA.vbproj` |
+| 11.4 | Flat-UI Dashboard | Upgrade `frmMenuUtama` (Sidebar `#1B365D`, Header Putih, Workspace `#F5F7FA`, 2 KPI Cards, Column Chart Top 5 Lapangan, hapus placeholder `btnPembayaran`/`btnJadwal`, konfigurasi chart di `KonfigurasiChart()` agar Designer-safe) | [x] Selesai | `SIPELA/Forms/frmMenuUtama.Designer.vb`, `frmMenuUtama.vb` |
+| 11.5 | RBAC & Guard | `ApplyRoleAccess()` (`Owner`: semua menu; `Admin`: Dashboard & Pemesanan) + guard `ModSesi.IsOwner` di `frmMasterLapangan.vb` | [x] Selesai | `SIPELA/Forms/frmMenuUtama.vb`, `frmMasterLapangan.vb` |
+| 11.6 | Audit Query & Error Handling | Audit seluruh query SQL (Parameterized Queries) dan blok `Try...Catch` di form & modul inti | [x] Selesai | `frmPemesanan.vb`, `frmLaporan.vb`, `ModKoneksi.vb`, `ModAutoNumber.vb` |
+
+**Checkpoint**: Seluruh fitur Week 13 terintegrasi, kompatibel dengan WinForms Designer Visual Studio, dan bebas konflik. [x]
 
 ---
 

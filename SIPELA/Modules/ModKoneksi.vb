@@ -28,11 +28,13 @@ Public Module ModKoneksi
     End Function
 
     Public Function BukaKoneksi() As MySqlConnection
-        Dim conn As New MySqlConnection(DapatkanConnectionString())
+        Dim conn As MySqlConnection = Nothing
         Try
+            conn = New MySqlConnection(DapatkanConnectionString())
             conn.Open()
             Return conn
-        Catch ex As MySqlException
+        Catch ex As Exception
+            If conn IsNot Nothing Then conn.Dispose()
             Dim pesan As String = "Gagal terhubung ke database MySQL." & Environment.NewLine &
                                   "Pastikan server MySQL berjalan di " & Host & ":" & Port.ToString() &
                                   Environment.NewLine & "Pesan error: " & ex.Message

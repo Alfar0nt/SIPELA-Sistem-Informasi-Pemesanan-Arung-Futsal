@@ -3,8 +3,6 @@ Option Explicit On
 
 Imports System
 Imports System.Data
-Imports System.Security.Cryptography
-Imports System.Text
 Imports System.Windows.Forms
 Imports MySql.Data.MySqlClient
 
@@ -16,6 +14,8 @@ Namespace Forms
             lblStatus.Text = String.Empty
             txtUsername.Clear()
             txtPassword.Clear()
+            chkShowPass.Checked = False
+            txtPassword.UseSystemPasswordChar = True
             txtUsername.Focus()
         End Sub
 
@@ -91,7 +91,7 @@ Namespace Forms
                         End If
 
                         ' 3. Bandingkan Hash Password
-                        Dim hashInput As String = HitungSHA256(pass)
+                        Dim hashInput As String = ModSecurity.HashSHA256(pass)
                         If String.Equals(hashDb, hashInput, StringComparison.OrdinalIgnoreCase) Then
                             ' Login Berhasil -> Reset counter gagal_login
                             Const sqlReset As String =
@@ -153,17 +153,10 @@ Namespace Forms
             Application.Exit()
         End Sub
 
-        Public Shared Function HitungSHA256(input As String) As String
-            Using sha256 As SHA256 = SHA256.Create()
-                Dim bytes As Byte() = Encoding.UTF8.GetBytes(input)
-                Dim hashBytes As Byte() = sha256.ComputeHash(bytes)
-                Dim sb As New StringBuilder()
-                For Each b As Byte In hashBytes
-                    sb.Append(b.ToString("x2"))
-                Next
-                Return sb.ToString()
-            End Using
-        End Function
+        Private Sub chkShowPass_CheckedChanged(sender As Object, e As EventArgs) Handles chkShowPass.CheckedChanged
+            txtPassword.UseSystemPasswordChar = Not chkShowPass.Checked
+            txtPassword.PasswordChar = ControlChars.NullChar
+        End Sub
 
     End Class
 
