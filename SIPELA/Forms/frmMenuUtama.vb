@@ -3,6 +3,9 @@ Option Explicit On
 
 Imports System
 Imports System.Drawing
+Imports System.Collections.Generic
+Imports System.Text
+Imports System.Threading.Tasks
 Imports System.Windows.Forms
 Imports System.Windows.Forms.DataVisualization.Charting
 Imports MySql.Data.MySqlClient
@@ -13,6 +16,10 @@ Namespace Forms
         Inherits System.Windows.Forms.Form
 
         Private _logoutDiproses As Boolean = False
+        Private _isDashboardLoading As Boolean
+        Private ReadOnly _dashboardLoading As New Label()
+        Private ReadOnly _topLapanganText As New Label()
+        Private ReadOnly _chartLayout As New TableLayoutPanel()
 
         Private Sub frmMenuUtama_Load(sender As Object, e As EventArgs) Handles MyBase.Load
             If Not ModSesi.IsLoggedIn Then
@@ -26,6 +33,39 @@ Namespace Forms
             ApplyRoleAccess()
             AturMenuAktif(btnNavDashboard)
             KonfigurasiChart()
+            _dashboardLoading.AutoSize = False
+            _dashboardLoading.Dock = DockStyle.Fill
+            _dashboardLoading.TextAlign = ContentAlignment.MiddleCenter
+            _dashboardLoading.BackColor = Color.FromArgb(245, 247, 250)
+            _dashboardLoading.ForeColor = Color.FromArgb(95, 105, 120)
+            _dashboardLoading.Font = New Font("Segoe UI", 10.0!, FontStyle.Regular, GraphicsUnit.Point)
+            _dashboardLoading.Visible = False
+            _dashboardLoading.AccessibleName = "Status pemuatan dashboard"
+            _dashboardLoading.AccessibleRole = AccessibleRole.StatusBar
+            pnlWorkspace.Controls.Add(_dashboardLoading)
+            _dashboardLoading.BringToFront()
+
+            _topLapanganText.AutoSize = False
+            _topLapanganText.Dock = DockStyle.Fill
+            _topLapanganText.Padding = New Padding(8, 4, 8, 4)
+            _topLapanganText.AutoEllipsis = False
+            _topLapanganText.ForeColor = Color.FromArgb(95, 105, 120)
+            _topLapanganText.Font = New Font("Segoe UI", 9.0!, FontStyle.Regular, GraphicsUnit.Point)
+            _topLapanganText.AccessibleName = "Ringkasan Top 5 Lapangan Terlaris"
+            _topLapanganText.AccessibleRole = AccessibleRole.StaticText
+            _topLapanganText.Text = "Data Top 5 belum dimuat."
+            _chartLayout.Dock = DockStyle.Fill
+            _chartLayout.ColumnCount = 1
+            _chartLayout.RowCount = 2
+            _chartLayout.RowStyles.Add(New RowStyle(SizeType.Percent, 100.0!))
+            _chartLayout.RowStyles.Add(New RowStyle(SizeType.Absolute, 96.0!))
+            _chartLayout.Controls.Add(chrSalesTrend, 0, 0)
+            _chartLayout.Controls.Add(_topLapanganText, 0, 1)
+            pnlChartBox.Controls.Add(_chartLayout)
+            _chartLayout.BringToFront()
+            chrSalesTrend.AccessibleName = "Grafik Top 5 Lapangan Terlaris"
+            chrSalesTrend.AccessibleDescription = "Grafik kolom jumlah slot terjual per lapangan. Ringkasan data tersedia pada teks tepat di bawah grafik."
+
             LoadDashboardMetrics()
         End Sub
 
@@ -93,11 +133,27 @@ Namespace Forms
                 btnNavPemesanan,
                 btnNavLaporan
             }
-                btn.BackColor = If(btn Is aktif,
-                                   Color.FromArgb(39, 82, 137),
-                                   Color.FromArgb(36, 74, 124))
+                Dim isActive As Boolean = (btn Is aktif)
+                btn.BackColor = If(isActive, Color.FromArgb(39, 82, 137), Color.FromArgb(36, 74, 124))
+                btn.FlatAppearance.BorderSize = If(isActive, 2, 0)
+                btn.FlatAppearance.BorderColor = Color.White
+                btn.FlatAppearance.MouseOverBackColor = If(isActive, Color.FromArgb(49, 91, 143), Color.FromArgb(47, 87, 137))
+                btn.FlatAppearance.MouseDownBackColor = If(isActive, Color.FromArgb(31, 66, 112), Color.FromArgb(29, 61, 103))
+                btn.Text = If(isActive, "● " & NamaMenu(btn), NamaMenu(btn))
+                btn.AccessibleName = NamaMenu(btn)
+                btn.AccessibleDescription = If(isActive, "Menu aktif", "Buka menu " & NamaMenu(btn))
             Next
         End Sub
+
+        Private Shared Function NamaMenu(btn As Button) As String
+            Select Case btn.Name
+                Case "btnNavDashboard" : Return "Dashboard"
+                Case "btnNavMasterLapangan" : Return "Master Lapangan"
+                Case "btnNavMasterUsers" : Return "Master Users"
+                Case "btnNavPemesanan" : Return "Pemesanan"
+                Case Else : Return "Laporan"
+            End Select
+        End Function
 
         Private Sub TampilkanDashboard()
             lblPageTitle.Text = "Dashboard"
@@ -114,6 +170,8 @@ Namespace Forms
                 dialog.ShowDialog(Me)
             End Using
 
+            lblPageTitle.Text = "Dashboard"
+            AturMenuAktif(btnNavDashboard)
             LoadDashboardMetrics()
         End Sub
 
@@ -148,40 +206,70 @@ Namespace Forms
         ''' <summary>
         ''' Refresh KPI + chart. Dipanggil saat Load, klik Dashboard, dan setelah dialog ditutup.
         ''' </summary>
-        Private Sub LoadDashboardMetrics()
-            If Not ModSesi.IsLoggedIn Then Return
+        Private Async Sub LoadDashboardMetrics()
+            If Not ModSesi.IsLoggedIn OrElse Me.IsDisposed OrElse _dashboardLoading.IsDisposed OrElse _isDashboardLoading Then Return
 
-            MuatKpiHariIni()
-            MuatGrafikTopLapangan()
-        End Sub
+            _isDashboardLoading = True
+            _dashboardLoading.Text = "Memuat data dashboard..."
+            _dashboardLoading.Visible = True
+            _dashboardLoading.BringToFront()
+            chrSalesTrend.Enabled = False
+            lblTotalTrx.Text = "Memuat..."
+            lblTotalRevenue.Text = "Memuat..."
+            chrSalesTrend.Series("SeriesTopLapangan").Points.Clear()
+            _topLapanganText.Text = "Memuat data Top 5 lapangan..."
+            chrSalesTrend.AccessibleDescription = _topLapanganText.Text
+            chrSalesTrend.Titles("JudulChart").Text = "Memuat Top 5 Lapangan Terlaris"
 
-        Private Sub MuatKpiHariIni()
             Try
-                Dim totalTrx As Integer
-                Dim totalPendapatan As Decimal
-
-                Using conn As MySqlConnection = ModKoneksi.BukaKoneksi()
-                    Using cmd As New MySqlCommand(
-                        "SELECT COUNT(*) FROM pemesanan WHERE DATE(waktu_dibuat) = CURDATE()", conn)
-                        totalTrx = Convert.ToInt32(cmd.ExecuteScalar())
-                    End Using
-
-                    Using cmd As New MySqlCommand(
-                        "SELECT COALESCE(SUM(jumlah_bayar), 0) FROM pembayaran WHERE DATE(waktu_bayar) = CURDATE()", conn)
-                        totalPendapatan = Convert.ToDecimal(cmd.ExecuteScalar())
-                    End Using
-                End Using
-
-                lblTotalTrx.Text = totalTrx.ToString("N0")
-                lblTotalRevenue.Text = String.Format("Rp {0:N0}", totalPendapatan)
+                Dim kpi As Tuple(Of Integer, Decimal) = Await Task.Run(Function() AmbilKpiHariIni())
+                If Me.IsDisposed OrElse Me.Disposing Then Return
+                lblTotalTrx.Text = kpi.Item1.ToString("N0")
+                lblTotalRevenue.Text = String.Format("Rp {0:N0}", kpi.Item2)
             Catch ex As Exception
-                lblTotalTrx.Text = "0"
-                lblTotalRevenue.Text = "Rp 0"
+                If Me.IsDisposed OrElse Me.Disposing Then Return
+                lblTotalTrx.Text = "Tidak tersedia"
+                lblTotalRevenue.Text = "Tidak tersedia"
                 ModErrorHandler.LogError(ex, "Gagal memuat KPI dashboard")
+            End Try
+
+            Try
+                Dim dataTop As List(Of KeyValuePair(Of String, Integer)) = Await Task.Run(Function() AmbilDataTopLapangan())
+                If Me.IsDisposed OrElse Me.Disposing Then Return
+                TampilkanDataTopLapangan(dataTop, Nothing)
+            Catch ex As Exception
+                If Me.IsDisposed OrElse Me.Disposing Then Return
+                TampilkanDataTopLapangan(Nothing, ex)
+                ModErrorHandler.LogError(ex, "Gagal memuat grafik Top 5 Lapangan")
+            Finally
+                If Not Me.IsDisposed AndAlso Not Me.Disposing AndAlso Not _dashboardLoading.IsDisposed Then
+                    _dashboardLoading.Visible = False
+                    chrSalesTrend.Enabled = True
+                    _isDashboardLoading = False
+                End If
             End Try
         End Sub
 
-        Private Sub MuatGrafikTopLapangan()
+        Private Function AmbilKpiHariIni() As Tuple(Of Integer, Decimal)
+            Dim totalTrx As Integer
+            Dim totalPendapatan As Decimal
+
+            Using conn As MySqlConnection = ModKoneksi.BukaKoneksi()
+                Using cmd As New MySqlCommand(
+                    "SELECT COUNT(*) FROM pemesanan WHERE DATE(waktu_dibuat) = CURDATE()", conn)
+                    totalTrx = Convert.ToInt32(cmd.ExecuteScalar())
+                End Using
+
+                Using cmd As New MySqlCommand(
+                    "SELECT COALESCE(SUM(jumlah_bayar), 0) FROM pembayaran WHERE DATE(waktu_bayar) = CURDATE()", conn)
+                    totalPendapatan = Convert.ToDecimal(cmd.ExecuteScalar())
+                End Using
+            End Using
+
+            Return Tuple.Create(totalTrx, totalPendapatan)
+        End Function
+
+        Private Function AmbilDataTopLapangan() As List(Of KeyValuePair(Of String, Integer))
             Const sql As String =
                 "SELECT l.nama_lapangan, COUNT(*) AS total_slot " &
                 "FROM detail_pemesanan dp " &
@@ -191,32 +279,50 @@ Namespace Forms
                 "ORDER BY total_slot DESC " &
                 "LIMIT 5"
 
-            Dim series As Series = chrSalesTrend.Series("SeriesTopLapangan")
-            Dim judul As String = "Top 5 Lapangan Terlaris"
-            series.Points.Clear()
-
-            Try
-                Using conn As MySqlConnection = ModKoneksi.BukaKoneksi()
-                    Using cmd As New MySqlCommand(sql, conn)
-                        Using reader As MySqlDataReader = cmd.ExecuteReader()
-                            While reader.Read()
-                                series.Points.AddXY(
-                                    Convert.ToString(reader("nama_lapangan")),
-                                    Convert.ToDouble(reader("total_slot"))
-                                )
-                            End While
-                        End Using
+            Dim hasil As New List(Of KeyValuePair(Of String, Integer))()
+            Using conn As MySqlConnection = ModKoneksi.BukaKoneksi()
+                Using cmd As New MySqlCommand(sql, conn)
+                    Using reader As MySqlDataReader = cmd.ExecuteReader()
+                        While reader.Read()
+                            hasil.Add(New KeyValuePair(Of String, Integer)(
+                                Convert.ToString(reader("nama_lapangan")),
+                                Convert.ToInt32(reader("total_slot"))
+                            ))
+                        End While
                     End Using
                 End Using
+            End Using
+            Return hasil
+        End Function
 
-                If series.Points.Count = 0 Then judul &= " (Belum ada data)"
-            Catch ex As Exception
-                series.Points.Clear()
-                judul &= " (Data tidak tersedia)"
-                ModErrorHandler.LogError(ex, "Gagal memuat grafik Top 5 Lapangan")
-            Finally
-                chrSalesTrend.Titles("JudulChart").Text = judul
-            End Try
+        Private Sub TampilkanDataTopLapangan(data As List(Of KeyValuePair(Of String, Integer)), ex As Exception)
+            Dim series As Series = chrSalesTrend.Series("SeriesTopLapangan")
+            series.Points.Clear()
+
+            If ex IsNot Nothing Then
+                _topLapanganText.Text = "Data Top 5 tidak tersedia. Pilih Dashboard untuk mencoba lagi."
+                chrSalesTrend.AccessibleDescription = _topLapanganText.Text
+                chrSalesTrend.Titles("JudulChart").Text = "Top 5 Lapangan Terlaris (Data tidak tersedia)"
+                Return
+            End If
+
+            For Each item As KeyValuePair(Of String, Integer) In data
+                series.Points.AddXY(item.Key, item.Value)
+            Next
+
+            If data.Count = 0 Then
+                _topLapanganText.Text = "Belum ada data slot lapangan."
+                chrSalesTrend.Titles("JudulChart").Text = "Top 5 Lapangan Terlaris (Belum ada data)"
+            Else
+                Dim ringkasan As New StringBuilder("Peringkat lapangan berdasarkan jumlah slot: ")
+                For i As Integer = 0 To data.Count - 1
+                    If i > 0 Then ringkasan.AppendLine()
+                    ringkasan.AppendFormat("{0}. {1}: {2:N0} slot", i + 1, data(i).Key, data(i).Value)
+                Next
+                _topLapanganText.Text = ringkasan.ToString()
+                chrSalesTrend.Titles("JudulChart").Text = "Top 5 Lapangan Terlaris"
+            End If
+            chrSalesTrend.AccessibleDescription = _topLapanganText.Text
         End Sub
 
         Private Sub btnLogout_Click(sender As Object, e As EventArgs) Handles btnLogout.Click

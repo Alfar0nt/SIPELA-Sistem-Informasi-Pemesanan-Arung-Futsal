@@ -14,12 +14,25 @@ Namespace Forms
         Private _tabelUsers As DataTable
         Private _viewUsers As DataView
         Private _idTerpilih As Integer = 0
+        Private _abaikanSeleksi As Boolean = False
+        Private _snapshotForm As String = String.Empty
+        Private _formSiap As Boolean = False
 
         Private Sub frmMasterUsers_Load(sender As Object, e As EventArgs) Handles MyBase.Load
             Try
+                If Not ModSesi.IsLoggedIn OrElse Not ModSesi.IsOwner Then
+                    ModErrorHandler.TampilkanPeringatan(
+                        "Akses ditolak. Master Users hanya dapat diakses oleh Owner.",
+                        "Akses Terbatas"
+                    )
+                    Me.Close()
+                    Return
+                End If
+
                 KonfigurasiTampilan()
                 MuatDataUsers()
                 BersihkanForm()
+                _formSiap = True
             Catch ex As Exception
                 ModErrorHandler.TampilkanError("Gagal menyiapkan form Master Users", ex)
             End Try
@@ -48,22 +61,29 @@ Namespace Forms
         End Sub
 
         Private Sub MuatDataUsers()
-            Using conn As MySqlConnection = ModKoneksi.BukaKoneksi()
-                Const sql As String =
-                    "SELECT id_user, username, password_hash, nama_lengkap, role, is_active, " &
-                    "CASE WHEN is_active = 1 THEN 'Aktif' ELSE 'Nonaktif' END AS status_teks " &
-                    "FROM users ORDER BY id_user ASC"
+            _abaikanSeleksi = True
+            Try
+                Using conn As MySqlConnection = ModKoneksi.BukaKoneksi()
+                    Const sql As String =
+                        "SELECT id_user, username, password_hash, nama_lengkap, role, is_active, " &
+                        "CASE WHEN is_active = 1 THEN 'Aktif' ELSE 'Nonaktif' END AS status_teks " &
+                        "FROM users ORDER BY id_user ASC"
 
-                Using da As New MySqlDataAdapter(sql, conn)
-                    _tabelUsers = New DataTable()
-                    da.Fill(_tabelUsers)
-                    _viewUsers = _tabelUsers.DefaultView
-                    dgvUsers.DataSource = _viewUsers
+                    Using da As New MySqlDataAdapter(sql, conn)
+                        _tabelUsers = New DataTable()
+                        da.Fill(_tabelUsers)
+                        _viewUsers = _tabelUsers.DefaultView
+                        dgvUsers.DataSource = _viewUsers
+                    End Using
                 End Using
-            End Using
 
-            AturHeaderGrid()
-            dgvUsers.ClearSelection()
+                AturHeaderGrid()
+                dgvUsers.ClearSelection()
+            Finally
+                _abaikanSeleksi = False
+            End Try
+
+            PerbaruiEmptyState()
         End Sub
 
         Private Sub AturHeaderGrid()
@@ -97,22 +117,48 @@ Namespace Forms
             End If
         End Sub
 
+        Private Sub PerbaruiEmptyState()
+            Dim kosong As Boolean = (_tabelUsers Is Nothing) OrElse (_tabelUsers.Rows.Count = 0)
+            lblEmptyUsers.Visible = kosong
+            If kosong Then lblEmptyUsers.BringToFront()
+        End Sub
+
+        Private Function BuatSnapshot() As String
+            Return String.Join("|", txtIdUser.Text, txtUsername.Text, txtPassword.Text,
+                              txtNamaLengkap.Text, cmbRole.SelectedIndex.ToString(), chkAktif.Checked.ToString())
+        End Function
+
+        Private Sub AmbilSnapshot()
+            _snapshotForm = BuatSnapshot()
+        End Sub
+
+        Private Function FormKotor() As Boolean
+            Return Not String.Equals(BuatSnapshot(), _snapshotForm, StringComparison.Ordinal)
+        End Function
+
         Private Sub BersihkanForm()
-            _idTerpilih = 0
-            txtIdUser.Text = "(Otomatis)"
-            txtUsername.Clear()
-            txtUsername.Enabled = True
-            txtPassword.Clear()
-            txtNamaLengkap.Clear()
-            If cmbRole.Items.Count > 0 Then cmbRole.SelectedIndex = 0
-            chkAktif.Checked = True
+            _abaikanSeleksi = True
+            Try
+                _idTerpilih = 0
+                txtIdUser.Text = "(Otomatis)"
+                txtUsername.Clear()
+                txtUsername.Enabled = True
+                txtPassword.Clear()
+                txtNamaLengkap.Clear()
+                If cmbRole.Items.Count > 0 Then cmbRole.SelectedIndex = 0
+                chkAktif.Checked = True
 
-            btnSimpan.Enabled = True
-            btnUbah.Enabled = False
-            btnHapus.Enabled = False
-            btnHapusPermanen.Enabled = False
+                btnSimpan.Enabled = True
+                btnUbah.Enabled = False
+                btnHapus.Enabled = False
+                btnHapusPermanen.Enabled = False
 
-            dgvUsers.ClearSelection()
+                dgvUsers.ClearSelection()
+            Finally
+                _abaikanSeleksi = False
+            End Try
+
+            AmbilSnapshot()
             txtUsername.Focus()
         End Sub
 
@@ -386,14 +432,17 @@ Namespace Forms
             BersihkanForm()
         End Sub
 
-        Private Sub dgvUsers_CellClick(sender As Object, e As DataGridViewCellEventArgs) Handles dgvUsers.CellClick
-            If e.RowIndex < 0 Then Return
+        Private Sub dgvUsers_SelectionChanged(sender As Object, e As EventArgs) Handles dgvUsers.SelectionChanged
+            If _abaikanSeleksi Then Return
 
-            Dim row As DataGridViewRow = dgvUsers.Rows(e.RowIndex)
-            If row.IsNewRow Then Return
+            Dim row As DataGridViewRow = dgvUsers.CurrentRow
+            If row Is Nothing OrElse row.Index < 0 OrElse Not row.Selected Then Return
 
             Try
-                _idTerpilih = Convert.ToInt32(row.Cells("id_user").Value)
+                Dim idBaru As Integer = Convert.ToInt32(row.Cells("id_user").Value)
+                If idBaru = _idTerpilih Then Return
+
+                _idTerpilih = idBaru
                 txtIdUser.Text = _idTerpilih.ToString()
                 txtUsername.Text = Convert.ToString(row.Cells("username").Value)
                 txtPassword.Clear() ' Kosongkan password untuk alasan keamanan
@@ -413,6 +462,8 @@ Namespace Forms
                 btnUbah.Enabled = True
                 btnHapus.Enabled = True
                 btnHapusPermanen.Enabled = True
+
+                AmbilSnapshot()
             Catch ex As Exception
                 ModErrorHandler.TampilkanError("Gagal memilih data pengguna dari tabel", ex)
             End Try
@@ -431,6 +482,20 @@ Namespace Forms
 
         Private Sub btnKembali_Click(sender As Object, e As EventArgs) Handles btnKembali.Click
             Me.Close()
+        End Sub
+
+        Private Sub frmMasterUsers_FormClosing(sender As Object, e As FormClosingEventArgs) Handles MyBase.FormClosing
+            If e.CloseReason = CloseReason.ApplicationExitCall Then Return
+            If Not _formSiap Then Return
+            If Not FormKotor() Then Return
+
+            If MessageBox.Show(
+                "Ada perubahan yang belum disimpan. Tutup form dan buang perubahan?",
+                "Konfirmasi Tutup",
+                MessageBoxButtons.YesNo,
+                MessageBoxIcon.Warning) <> DialogResult.Yes Then
+                e.Cancel = True
+            End If
         End Sub
 
     End Class

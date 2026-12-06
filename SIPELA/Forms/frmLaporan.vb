@@ -86,6 +86,18 @@ Namespace Forms
             ModUIHelper.TerapkanStyleTombol(btnRefreshBulanan, "clear.png")
             ModUIHelper.TerapkanStyleTombol(btnExportBulananCsv, "insert.png")
             ModUIHelper.TerapkanStyleTombol(btnCetakBulanan, "update.png")
+            btnResetFilter.FlatAppearance.MouseOverBackColor = Color.FromArgb(230, 238, 247)
+            btnResetFilter.FlatAppearance.MouseDownBackColor = Color.FromArgb(214, 227, 242)
+            btnTutup.FlatAppearance.MouseOverBackColor = Color.FromArgb(230, 238, 247)
+            btnTutup.FlatAppearance.MouseDownBackColor = Color.FromArgb(214, 227, 242)
+            btnExportCsv.FlatAppearance.MouseOverBackColor = Color.FromArgb(27, 99, 65)
+            btnExportCsv.FlatAppearance.MouseDownBackColor = Color.FromArgb(20, 76, 50)
+            btnExportBulananCsv.FlatAppearance.MouseOverBackColor = Color.FromArgb(27, 99, 65)
+            btnExportBulananCsv.FlatAppearance.MouseDownBackColor = Color.FromArgb(20, 76, 50)
+            btnCetakStruk.FlatAppearance.MouseOverBackColor = Color.FromArgb(42, 83, 110)
+            btnCetakStruk.FlatAppearance.MouseDownBackColor = Color.FromArgb(31, 61, 82)
+            btnCetakBulanan.FlatAppearance.MouseOverBackColor = Color.FromArgb(42, 83, 110)
+            btnCetakBulanan.FlatAppearance.MouseDownBackColor = Color.FromArgb(31, 61, 82)
 
             ' Konfigurasi DataGridView Tab 1 & Tab 2
             For Each grid As DataGridView In New DataGridView() {dgvLaporan, dgvBulanan}
@@ -193,15 +205,32 @@ Namespace Forms
         Private Sub MuatLaporanTransaksi()
             ' Validasi rentang tanggal
             If dtpDari.Value.Date > dtpSampai.Value.Date Then
+                _tabelLaporan = Nothing
+                dgvLaporan.DataSource = Nothing
+                TampilkanRingkasanTransaksiGagal()
+                lblInfoBaris.Text = "Rentang tanggal tidak valid. Perbaiki filter, lalu pilih Tampilkan Data."
+                btnExportCsv.Enabled = False
+                btnCetakLaporan.Enabled = False
+                btnCetakStruk.Enabled = False
                 ModErrorHandler.TampilkanPeringatan(
                     "Tanggal awal ('Dari') tidak boleh lebih besar daripada tanggal akhir ('s.d.').",
                     "Validasi Rentang Tanggal"
                 )
-                dtpDari.Focus()
                 Return
             End If
 
             Try
+                btnTampilkan.Enabled = False
+                btnResetFilter.Enabled = False
+                btnExportCsv.Enabled = False
+                btnCetakLaporan.Enabled = False
+                btnCetakStruk.Enabled = False
+                _tabelLaporan = Nothing
+                dgvLaporan.DataSource = Nothing
+                TampilkanRingkasanTransaksiMemuat()
+                lblInfoBaris.Text = "Memuat data transaksi..."
+                Me.Refresh()
+
                 Dim pakaiTanggalPesan As Boolean = (cboJenisTanggal.SelectedIndex = 1)
                 Dim kolomTanggal As String = If(pakaiTanggalPesan, "DATE(p.waktu_dibuat)", "dp.tanggal_main")
 
@@ -282,8 +311,34 @@ Namespace Forms
                 HitungAgregasiTransaksi()
 
             Catch ex As Exception
-                ModErrorHandler.TampilkanError("Gagal memuat data laporan transaksi", ex)
+                _tabelLaporan = Nothing
+                dgvLaporan.DataSource = Nothing
+                TampilkanRingkasanTransaksiGagal()
+                lblInfoBaris.Text = "Data transaksi gagal dimuat. Periksa koneksi, lalu pilih Tampilkan Data."
+                btnExportCsv.Enabled = False
+                btnCetakLaporan.Enabled = False
+                btnCetakStruk.Enabled = False
+                ModErrorHandler.LogError(ex, "Gagal memuat data laporan transaksi")
+            Finally
+                btnTampilkan.Enabled = True
+                btnResetFilter.Enabled = True
             End Try
+        End Sub
+
+        Private Sub TampilkanRingkasanTransaksiMemuat()
+            lblTotalBooking.Text = "Memuat..."
+            lblTotalSlot.Text = "Memuat..."
+            lblGrandTotalSewa.Text = "Memuat..."
+            lblTotalBayarMasuk.Text = "Memuat..."
+            lblSisaBelumLunas.Text = "Memuat..."
+        End Sub
+
+        Private Sub TampilkanRingkasanTransaksiGagal()
+            lblTotalBooking.Text = "Tidak tersedia"
+            lblTotalSlot.Text = "Tidak tersedia"
+            lblGrandTotalSewa.Text = "Tidak tersedia"
+            lblTotalBayarMasuk.Text = "Tidak tersedia"
+            lblSisaBelumLunas.Text = "Tidak tersedia"
         End Sub
 
         Private Sub AturKolomGridLaporan()
@@ -358,7 +413,15 @@ Namespace Forms
             _sumTotalBayarMasuk = 0D
             _sumSisaBelumLunas = 0D
 
-            If _tabelLaporan Is Nothing OrElse _tabelLaporan.Rows.Count = 0 Then
+            If _tabelLaporan Is Nothing Then
+                TampilkanRingkasanTransaksiGagal()
+                btnExportCsv.Enabled = False
+                btnCetakLaporan.Enabled = False
+                btnCetakStruk.Enabled = False
+                Return
+            End If
+
+            If _tabelLaporan.Rows.Count = 0 Then
                 lblTotalBooking.Text = "0"
                 lblTotalSlot.Text = "0 Slot"
                 lblGrandTotalSewa.Text = "Rp 0"
@@ -428,6 +491,16 @@ Namespace Forms
 
         Private Sub MuatLaporanBulanan()
             Try
+                btnRefreshBulanan.Enabled = False
+                cboTahun.Enabled = False
+                btnExportBulananCsv.Enabled = False
+                btnCetakBulanan.Enabled = False
+                lblInfoBulanan.Text = "Memuat ringkasan bulanan..."
+                _tabelBulanan = Nothing
+                dgvBulanan.DataSource = Nothing
+                TampilkanRingkasanBulananMemuat()
+                Me.Refresh()
+
                 Dim tahunFilter As String = ""
                 If cboTahun.SelectedItem IsNot Nothing AndAlso cboTahun.SelectedItem.ToString() <> "Semua Tahun" Then
                     tahunFilter = cboTahun.SelectedItem.ToString()
@@ -495,8 +568,32 @@ Namespace Forms
                 HitungAgregasiBulanan()
 
             Catch ex As Exception
-                ModErrorHandler.TampilkanError("Gagal memuat ringkasan laporan bulanan & okupansi", ex)
+                _tabelBulanan = Nothing
+                dgvBulanan.DataSource = Nothing
+                HitungAgregasiBulanan()
+                TampilkanRingkasanBulananGagal()
+                lblInfoBulanan.Text = "Ringkasan bulanan gagal dimuat. Periksa koneksi, lalu pilih Muat Ulang Ringkasan."
+                btnExportBulananCsv.Enabled = False
+                btnCetakBulanan.Enabled = False
+                ModErrorHandler.LogError(ex, "Gagal memuat ringkasan laporan bulanan & okupansi")
+            Finally
+                btnRefreshBulanan.Enabled = True
+                cboTahun.Enabled = True
             End Try
+        End Sub
+
+        Private Sub TampilkanRingkasanBulananMemuat()
+            lblBlnTotalPendapatan.Text = "Memuat..."
+            lblBlnTotalTransaksi.Text = "Memuat..."
+            lblBlnTotalSlot.Text = "Memuat..."
+            lblBlnRataOkupansi.Text = "Memuat..."
+        End Sub
+
+        Private Sub TampilkanRingkasanBulananGagal()
+            lblBlnTotalPendapatan.Text = "Tidak tersedia"
+            lblBlnTotalTransaksi.Text = "Tidak tersedia"
+            lblBlnTotalSlot.Text = "Tidak tersedia"
+            lblBlnRataOkupansi.Text = "Tidak tersedia"
         End Sub
 
         Private Sub AturKolomGridBulanan()
@@ -547,12 +644,19 @@ Namespace Forms
             _sumBlnSlot = 0
             _sumBlnRataOkupansi = 0D
 
-            If _tabelBulanan Is Nothing OrElse _tabelBulanan.Rows.Count = 0 Then
+            If _tabelBulanan Is Nothing Then
+                TampilkanRingkasanBulananGagal()
+                btnExportBulananCsv.Enabled = False
+                btnCetakBulanan.Enabled = False
+                Return
+            End If
+
+            If _tabelBulanan.Rows.Count = 0 Then
                 lblBlnTotalPendapatan.Text = "Rp 0"
                 lblBlnTotalTransaksi.Text = "0"
                 lblBlnTotalSlot.Text = "0 Slot"
                 lblBlnRataOkupansi.Text = "0,00 %"
-                lblInfoBulanan.Text = "Belum ada data pembayaran bulanan untuk periode yang dipilih."
+                lblInfoBulanan.Text = "Tidak ada data pembayaran untuk periode ini."
 
                 btnExportBulananCsv.Enabled = False
                 btnCetakBulanan.Enabled = False
@@ -592,6 +696,7 @@ Namespace Forms
             SetFilterDefault()
             _isInitializing = False
             MuatLaporanTransaksi()
+            MuatLaporanBulanan()
         End Sub
 
         Private Sub txtCari_KeyDown(sender As Object, e As KeyEventArgs) Handles txtCari.KeyDown
@@ -783,6 +888,11 @@ Namespace Forms
                     Return
                 End If
 
+                If _detailStruk Is Nothing OrElse _detailStruk.Rows.Count = 0 Then
+                    ModErrorHandler.TampilkanPeringatan("Transaksi ini tidak memiliki rincian slot lapangan untuk dicetak.", "Cetak Struk")
+                    Return
+                End If
+
                 TampilkanPreviewCetak(ModeCetak.StrukBooking, landscape:=False, judulWindow:="Preview Struk / Invoice - " & kodeBooking)
             Catch ex As Exception
                 ModErrorHandler.TampilkanError("Gagal menyiapkan pratinjau struk booking", ex)
@@ -916,7 +1026,7 @@ Namespace Forms
                   penTebal As New Pen(Color.DarkSlateBlue, 1.5F)
 
                 ' Kop Laporan
-                g.DrawString("ARUNG FUTSAL — LAPORAN TRANSAKSI & PENDAPATAN (SIPELA)", fontJudul, Brushes.DarkSlateBlue, left, y)
+                g.DrawString("ARUNG FUTSAL: LAPORAN TRANSAKSI & PENDAPATAN (SIPELA)", fontJudul, Brushes.DarkSlateBlue, left, y)
                 y += 26.0F
                 Dim infoFilter As String = String.Format(
                     "Periode ({0}): {1:dd/MM/yyyy} s.d. {2:dd/MM/yyyy}  |  Lapangan: {3}  |  Status: {4}",
@@ -943,9 +1053,10 @@ Namespace Forms
                 Dim x As Single = left
                 For i As Integer = 0 To colHeaders.Length - 1
                     Dim rect As New RectangleF(x + 4, y + 4, colWidths(i) - 8, rowHeight - 6)
-                    Dim sf As New StringFormat() With {.Trimming = StringTrimming.EllipsisCharacter}
-                    If i = 7 Then sf.Alignment = StringAlignment.Far
-                    g.DrawString(colHeaders(i), fontHeader, Brushes.White, rect, sf)
+                    Using sf As New StringFormat() With {.Trimming = StringTrimming.EllipsisCharacter}
+                        If i = 7 Then sf.Alignment = StringAlignment.Far
+                        g.DrawString(colHeaders(i), fontHeader, Brushes.White, rect, sf)
+                    End Using
                     x += colWidths(i)
                 Next
                 y += rowHeight
@@ -979,9 +1090,10 @@ Namespace Forms
                     x = left
                     For i As Integer = 0 To nilai.Length - 1
                         Dim rect As New RectangleF(x + 4, y + 4, colWidths(i) - 8, rowHeight - 6)
-                        Dim sf As New StringFormat() With {.Trimming = StringTrimming.EllipsisCharacter, .FormatFlags = StringFormatFlags.NoWrap}
-                        If i = 7 Then sf.Alignment = StringAlignment.Far
-                        g.DrawString(nilai(i), fontRow, Brushes.Black, rect, sf)
+                        Using sf As New StringFormat() With {.Trimming = StringTrimming.EllipsisCharacter, .FormatFlags = StringFormatFlags.NoWrap}
+                            If i = 7 Then sf.Alignment = StringAlignment.Far
+                            g.DrawString(nilai(i), fontRow, Brushes.Black, rect, sf)
+                        End Using
                         x += colWidths(i)
                     Next
 
@@ -1038,9 +1150,9 @@ Namespace Forms
                   penGaris As New Pen(Color.LightGray, 0.8F)
 
                 ' Kop Invoice
-                g.DrawString("ARUNG FUTSAL — BUKTI PEMESANAN LAPANGAN (INVOICE)", fontJudul, Brushes.DarkSlateBlue, left, y)
+                g.DrawString("ARUNG FUTSAL: BUKTI PEMESANAN LAPANGAN (INVOICE)", fontJudul, Brushes.DarkSlateBlue, left, y)
                 y += 28.0F
-                g.DrawString("SIPELA — Sistem Informasi Pemesanan Lapangan Futsal (Operasional 08.00 - 00.00)", fontSub, Brushes.DimGray, left, y)
+                g.DrawString("SIPELA: Sistem Informasi Pemesanan Lapangan Futsal (Operasional 08.00 - 00.00)", fontSub, Brushes.DimGray, left, y)
                 y += 22.0F
                 g.DrawLine(penTebal, left, y, left + width, y)
                 y += 14.0F
@@ -1087,9 +1199,10 @@ Namespace Forms
                 Dim x As Single = left
                 For i As Integer = 0 To headers.Length - 1
                     Dim rect As New RectangleF(x + 4, y + 4, widths(i) - 8, rowH - 6)
-                    Dim sf As New StringFormat()
-                    If i = 5 Then sf.Alignment = StringAlignment.Far
-                    g.DrawString(headers(i), fontSection, Brushes.White, rect, sf)
+                    Using sf As New StringFormat()
+                        If i = 5 Then sf.Alignment = StringAlignment.Far
+                        g.DrawString(headers(i), fontSection, Brushes.White, rect, sf)
+                    End Using
                     x += widths(i)
                 Next
                 y += rowH
@@ -1108,9 +1221,10 @@ Namespace Forms
                     x = left
                     For i As Integer = 0 To vals.Length - 1
                         Dim rect As New RectangleF(x + 4, y + 4, widths(i) - 8, rowH - 6)
-                        Dim sf As New StringFormat()
-                        If i = 5 Then sf.Alignment = StringAlignment.Far
-                        g.DrawString(vals(i), fontRow, Brushes.Black, rect, sf)
+                        Using sf As New StringFormat()
+                            If i = 5 Then sf.Alignment = StringAlignment.Far
+                            g.DrawString(vals(i), fontRow, Brushes.Black, rect, sf)
+                        End Using
                         x += widths(i)
                     Next
                     g.DrawLine(penGaris, left, y + rowH, left + width, y + rowH)
@@ -1146,23 +1260,29 @@ Namespace Forms
 
                 ' Ringkasan Tagihan
                 Dim totalSewa As Decimal = SafeDecimal(_headerStruk("total_sewa"))
-                Dim sisaTagihan As Decimal = If(status = "Kedaluwarsa", 0D, Math.Max(0D, totalSewa - totalDibayar))
+                Dim sisaTagihan As Decimal = Math.Max(0D, totalSewa - totalDibayar)
+                Dim teksSisaTagihan As String = If(
+                    String.Equals(status, "Kedaluwarsa", StringComparison.OrdinalIgnoreCase),
+                    "Dibatalkan",
+                    String.Format("Rp {0:N0}", sisaTagihan)
+                )
 
                 y += 14.0F
                 g.DrawLine(penTebal, left, y, left + width, y)
                 y += 12.0F
 
-                Dim sfRight As New StringFormat() With {.Alignment = StringAlignment.Far}
-                g.DrawString("Total Sewa Lapangan :", fontBold, Brushes.Black, left + width - 310, y)
-                g.DrawString(String.Format("Rp {0:N0}", totalSewa), fontBold, Brushes.Black, New RectangleF(left + width - 160, y, 160, 22), sfRight)
-                y += 24.0F
+                Using sfRight As New StringFormat() With {.Alignment = StringAlignment.Far}
+                    g.DrawString("Total Sewa Lapangan :", fontBold, Brushes.Black, left + width - 310, y)
+                    g.DrawString(String.Format("Rp {0:N0}", totalSewa), fontBold, Brushes.Black, New RectangleF(left + width - 160, y, 160, 22), sfRight)
+                    y += 24.0F
 
-                g.DrawString("Total Sudah Dibayar :", fontBold, Brushes.DarkGreen, left + width - 310, y)
-                g.DrawString(String.Format("Rp {0:N0}", totalDibayar), fontBold, Brushes.DarkGreen, New RectangleF(left + width - 160, y, 160, 22), sfRight)
-                y += 24.0F
+                    g.DrawString("Total Sudah Dibayar :", fontBold, Brushes.DarkGreen, left + width - 310, y)
+                    g.DrawString(String.Format("Rp {0:N0}", totalDibayar), fontBold, Brushes.DarkGreen, New RectangleF(left + width - 160, y, 160, 22), sfRight)
+                    y += 24.0F
 
-                g.DrawString("Sisa Tagihan :", fontBold, Brushes.Crimson, left + width - 310, y)
-                g.DrawString(String.Format("Rp {0:N0}", sisaTagihan), fontBold, Brushes.Crimson, New RectangleF(left + width - 160, y, 160, 22), sfRight)
+                    g.DrawString("Sisa Tagihan :", fontBold, Brushes.Crimson, left + width - 310, y)
+                    g.DrawString(teksSisaTagihan, fontBold, Brushes.Crimson, New RectangleF(left + width - 160, y, 160, 22), sfRight)
+                End Using
 
                 CetakFooterHalaman(g, fontSub, left, width, bottom)
                 e.HasMorePages = False
@@ -1188,7 +1308,7 @@ Namespace Forms
                   penGaris As New Pen(Color.LightGray, 0.75F),
                   penTebal As New Pen(Color.DarkSlateBlue, 1.5F)
 
-                g.DrawString("ARUNG FUTSAL — LAPORAN RINGKASAN BULANAN & OKUPANSI", fontJudul, Brushes.DarkSlateBlue, left, y)
+                g.DrawString("ARUNG FUTSAL: LAPORAN RINGKASAN BULANAN & OKUPANSI", fontJudul, Brushes.DarkSlateBlue, left, y)
                 y += 26.0F
                 g.DrawString(String.Format("Filter Tahun: {0}  |  Dicetak oleh: {1} ({2:dd/MM/yyyy HH:mm})", cboTahun.Text, ModSesi.NamaLengkap, DateTime.Now), fontSub, Brushes.DimGray, left, y)
                 y += 20.0F
@@ -1207,9 +1327,10 @@ Namespace Forms
                 Dim x As Single = left
                 For i As Integer = 0 To headers.Length - 1
                     Dim rect As New RectangleF(x + 4, y + 4, widths(i) - 8, rowH - 6)
-                    Dim sf As New StringFormat()
-                    If i > 0 Then sf.Alignment = StringAlignment.Far
-                    g.DrawString(headers(i), fontHeader, Brushes.White, rect, sf)
+                    Using sf As New StringFormat()
+                        If i > 0 Then sf.Alignment = StringAlignment.Far
+                        g.DrawString(headers(i), fontHeader, Brushes.White, rect, sf)
+                    End Using
                     x += widths(i)
                 Next
                 y += rowH
@@ -1239,9 +1360,10 @@ Namespace Forms
                     x = left
                     For i As Integer = 0 To vals.Length - 1
                         Dim rect As New RectangleF(x + 4, y + 4, widths(i) - 8, rowH - 6)
-                        Dim sf As New StringFormat()
-                        If i > 0 Then sf.Alignment = StringAlignment.Far
-                        g.DrawString(vals(i), fontRow, Brushes.Black, rect, sf)
+                        Using sf As New StringFormat()
+                            If i > 0 Then sf.Alignment = StringAlignment.Far
+                            g.DrawString(vals(i), fontRow, Brushes.Black, rect, sf)
+                        End Using
                         x += widths(i)
                     Next
                     g.DrawLine(penGaris, left, y + rowH, left + width, y + rowH)
@@ -1263,9 +1385,10 @@ Namespace Forms
         End Sub
 
         Private Sub CetakFooterHalaman(g As Graphics, fontFooter As Font, left As Single, width As Single, bottom As Single)
-            Dim sfRight As New StringFormat() With {.Alignment = StringAlignment.Far}
-            g.DrawString("SIPELA — Sistem Informasi Pemesanan Lapangan Arung Futsal", fontFooter, Brushes.Gray, left, bottom - 12.0F)
-            g.DrawString("Halaman " & _nomorHalamanCetak.ToString(), fontFooter, Brushes.Gray, New RectangleF(left, bottom - 12.0F, width, 18.0F), sfRight)
+            Using sfRight As New StringFormat() With {.Alignment = StringAlignment.Far}
+                g.DrawString("SIPELA: Sistem Informasi Pemesanan Lapangan Arung Futsal", fontFooter, Brushes.DimGray, left, bottom - 12.0F)
+                g.DrawString("Halaman " & _nomorHalamanCetak.ToString(), fontFooter, Brushes.DimGray, New RectangleF(left, bottom - 12.0F, width, 18.0F), sfRight)
+            End Using
         End Sub
 
         ' =========================================================================

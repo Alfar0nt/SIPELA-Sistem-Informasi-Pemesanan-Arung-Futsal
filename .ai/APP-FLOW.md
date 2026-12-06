@@ -1,7 +1,7 @@
 # APP-FLOW — Application Flow
 
-> **Versi**: 1.3 — Week 10, Week 11, Week 12, & Week 13 Deliverable  
-> **Tanggal**: 27 November 2026
+> **Versi**: 1.4 — Week 10–13 + Fase 12 (Checklist Week 15 & Target Video Week 14)  
+> **Tanggal**: 6 Desember 2026  
 
 ---
 
@@ -71,8 +71,8 @@ flowchart TD
 
 ## 4. Alur Master Data (`frmMasterLapangan` & `frmMasterUsers`)
 
-- **`frmMasterLapangan`**: Memuat ComboBox `jenis_lantai` dari DB → CRUD lengkap (Insert, Update, Soft Delete / Nonaktifkan, Hard Delete dengan cek FK `detail_pemesanan`, Clear, pencarian realtime).
-- **`frmMasterUsers`**: Khusus Owner → CRUD akun dengan hash SHA-256, proteksi hapus akun yang sedang login, proteksi FK transaksi, sensor kolom `password_hash`, dan pencarian realtime.
+- **`frmMasterLapangan`**: Khusus Owner (`ModSesi.IsOwner` guard) → memuat ComboBox `jenis_lantai` dari DB → CRUD lengkap (Insert, Update, Soft Delete / Nonaktifkan, Hard Delete dengan cek FK `detail_pemesanan`, Clear, pencarian realtime).
+- **`frmMasterUsers`**: Khusus Owner (`ModSesi.IsOwner` guard) → CRUD akun dengan hash SHA-256, proteksi hapus akun yang sedang login, proteksi FK transaksi, sensor kolom `password_hash`, dan pencarian realtime.
 
 ---
 
@@ -95,7 +95,7 @@ flowchart TD
     C --> C1["Read & Filter Riwayat"]
     C1 --> C2["Lihat Detail Slot"]
     C1 --> C3["Ubah Status / Pelunasan (Update + Insert pembayaran)"]
-    C1 --> C4["Batalkan Booking (Status Kedaluwarsa + aktif = FALSE)"]
+    C1 --> C4["Batalkan Booking (Status Kedaluwarsa + aktif = NULL)"]
 ```
 
 ---

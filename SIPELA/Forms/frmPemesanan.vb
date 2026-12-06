@@ -4,6 +4,7 @@ Option Explicit On
 Imports System
 Imports System.Data
 Imports System.Drawing
+Imports System.Text.RegularExpressions
 Imports System.Windows.Forms
 Imports MySql.Data.MySqlClient
 Imports SIPELA.Modules
@@ -17,6 +18,12 @@ Namespace Forms
         Private _tabelRiwayat As DataTable
         Private _viewRiwayat As DataView
         Private _tabelLapanganRef As DataTable
+
+        Private _sedangMemproses As Boolean
+        Private _riwayatGagalDimuat As Boolean
+        Private lblEmptyDetail As Label
+        Private lblEmptyRiwayat As Label
+        Private lblStatusOperasi As Label
 
         Private Sub frmPemesanan_Load(sender As Object, e As EventArgs) Handles MyBase.Load
             Try
@@ -79,11 +86,103 @@ Namespace Forms
             dgvRiwayat.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill
             dgvRiwayat.RowHeadersVisible = False
             dgvRiwayat.AlternatingRowsDefaultCellStyle.BackColor = Color.FromArgb(245, 245, 250)
+
+            KeyPreview = True
+            InisialisasiEmptyState()
         End Sub
 
-        ''' <summary>
-        ''' Menginisialisasi ComboBox pilihan jam operasional lapangan futsal (08:00 - 24:00)
-        ''' </summary>
+        Private Sub InisialisasiEmptyState()
+            lblEmptyDetail = New Label With {
+                .Name = "lblEmptyDetail",
+                .Dock = DockStyle.Fill,
+                .TextAlign = ContentAlignment.MiddleLeft,
+                .Padding = New Padding(12, 0, 12, 0),
+                .BackColor = Color.White,
+                .ForeColor = Color.DimGray,
+                .Visible = False
+            }
+            dgvDetail.Parent.Controls.Add(lblEmptyDetail)
+
+            lblEmptyRiwayat = New Label With {
+                .Name = "lblEmptyRiwayat",
+                .Dock = DockStyle.Fill,
+                .TextAlign = ContentAlignment.MiddleLeft,
+                .Padding = New Padding(12, 0, 12, 0),
+                .BackColor = Color.White,
+                .ForeColor = Color.DimGray,
+                .Visible = False
+            }
+            dgvRiwayat.Parent.Controls.Add(lblEmptyRiwayat)
+
+            lblStatusOperasi = New Label With {
+                .Name = "lblStatusOperasi",
+                .Dock = DockStyle.Right,
+                .Width = 240,
+                .AutoSize = False,
+                .TextAlign = ContentAlignment.MiddleRight,
+                .ForeColor = Color.Lavender,
+                .BackColor = Color.Transparent,
+                .Visible = False
+            }
+            pnlHeader.Controls.Add(lblStatusOperasi)
+        End Sub
+
+        Private Sub PerbaruiEmptyStateDetail()
+            If lblEmptyDetail Is Nothing Then Return
+
+            If _tabelKeranjang IsNot Nothing AndAlso _tabelKeranjang.Rows.Count > 0 Then
+                lblEmptyDetail.Visible = False
+                Return
+            End If
+
+            If cboLapangan.Items.Count = 0 Then
+                lblEmptyDetail.Text = "Belum ada lapangan aktif. Aktifkan lapangan di Master Lapangan untuk mulai memesan."
+            Else
+                lblEmptyDetail.Text = "Belum ada slot di keranjang. Pilih lapangan, tanggal, dan jam lalu klik Tambah Slot."
+            End If
+            lblEmptyDetail.Visible = True
+            lblEmptyDetail.BringToFront()
+        End Sub
+
+        Private Sub PerbaruiEmptyStateRiwayat()
+            If lblEmptyRiwayat Is Nothing Then Return
+
+            If _riwayatGagalDimuat Then
+                lblEmptyRiwayat.Text = "Gagal memuat riwayat. Periksa koneksi database lalu klik Segarkan Data."
+            ElseIf _tabelRiwayat Is Nothing OrElse _tabelRiwayat.Rows.Count = 0 Then
+                lblEmptyRiwayat.Text = "Belum ada pemesanan tersimpan. Simpan order di tab Input Pemesanan Baru."
+            ElseIf _viewRiwayat IsNot Nothing AndAlso _viewRiwayat.Count = 0 Then
+                lblEmptyRiwayat.Text = "Tidak ada pemesanan yang cocok dengan pencarian atau filter status."
+            Else
+                lblEmptyRiwayat.Visible = False
+                Return
+            End If
+
+            lblEmptyRiwayat.Visible = True
+            lblEmptyRiwayat.BringToFront()
+        End Sub
+
+        Private Sub TampilkanStatusOperasi(pesan As String)
+            If lblStatusOperasi IsNot Nothing Then
+                lblStatusOperasi.Text = pesan
+                lblStatusOperasi.Visible = Not String.IsNullOrEmpty(pesan)
+            End If
+
+            UseWaitCursor = Not String.IsNullOrEmpty(pesan)
+            If Not String.IsNullOrEmpty(pesan) Then Refresh()
+        End Sub
+
+        Private Sub SetOperasiSibuk(sibuk As Boolean, pesan As String)
+            _sedangMemproses = sibuk
+            btnSaveOrder.Enabled = Not sibuk
+            btnBatalkanBooking.Enabled = Not sibuk
+            btnUbahStatus.Enabled = Not sibuk
+            btnRefresh.Enabled = Not sibuk
+            btnAddSlot.Enabled = Not sibuk AndAlso cboLapangan.Items.Count > 0
+            TampilkanStatusOperasi(pesan)
+        End Sub
+
+
         Private Sub InisialisasiSlotJam()
             Dim slotTable As New DataTable()
             slotTable.Columns.Add("Jam", GetType(Byte))
@@ -107,6 +206,7 @@ Namespace Forms
         ''' Memuat data lapangan aktif dari database untuk ComboBox Lapangan.
         ''' </summary>
         Private Sub MuatMasterLapangan()
+            TampilkanStatusOperasi("Memuat data lapangan...")
             Try
                 _tabelLapanganRef = New DataTable()
                 Using conn As MySqlConnection = ModKoneksi.BukaKoneksi()
@@ -125,8 +225,14 @@ Namespace Forms
                     cboLapangan.SelectedIndex = 0
                     UpdateTarifLapanganTerpilih()
                 End If
+                btnAddSlot.Enabled = cboLapangan.Items.Count > 0
+                PerbaruiEmptyStateDetail()
             Catch ex As Exception
                 ModErrorHandler.TampilkanError("Gagal memuat master lapangan", ex)
+                btnAddSlot.Enabled = False
+                PerbaruiEmptyStateDetail()
+            Finally
+                TampilkanStatusOperasi("")
             End Try
         End Sub
 
@@ -135,6 +241,7 @@ Namespace Forms
         ''' Default otomatis dipilih ke kasir yang sedang login di sesi.
         ''' </summary>
         Private Sub MuatKasir()
+            TampilkanStatusOperasi("Memuat data kasir...")
             Try
                 Dim tabelKasir As New DataTable()
                 Using conn As MySqlConnection = ModKoneksi.BukaKoneksi()
@@ -156,6 +263,8 @@ Namespace Forms
                 End If
             Catch ex As Exception
                 ModErrorHandler.TampilkanError("Gagal memuat data petugas kasir", ex)
+            Finally
+                TampilkanStatusOperasi("")
             End Try
         End Sub
 
@@ -249,16 +358,31 @@ Namespace Forms
 
             lblGrandTotal.Text = String.Format("Rp {0:N0}", total)
             lblEstimasiDP.Text = String.Format("Rp {0:N0}", dp)
+            PerbaruiEmptyStateDetail()
         End Sub
 
         ''' <summary>
         ''' Menambahkan 1 slot jadwal lapangan ke keranjang dengan validasi anti double-booking
         ''' </summary>
         Private Sub btnAddSlot_Click(sender As Object, e As EventArgs) Handles btnAddSlot.Click
+            If _sedangMemproses Then Return
+
             Try
                 If cboLapangan.SelectedValue Is Nothing Then
                     ModErrorHandler.TampilkanPeringatan("Pilih lapangan terlebih dahulu.", "Validasi Input")
                     cboLapangan.Focus()
+                    Return
+                End If
+
+                If cboJamMulai.SelectedValue Is Nothing Then
+                    ModErrorHandler.TampilkanPeringatan("Pilih jam mulai terlebih dahulu.", "Validasi Input")
+                    cboJamMulai.Focus()
+                    Return
+                End If
+
+                If dtpTanggalMain.Value.Date < DateTime.Today Then
+                    ModErrorHandler.TampilkanPeringatan("Tanggal main tidak boleh di masa lalu.", "Validasi Input")
+                    dtpTanggalMain.Focus()
                     Return
                 End If
 
@@ -344,11 +468,29 @@ Namespace Forms
             UpdateTarifLapanganTerpilih()
         End Sub
 
+        Private Sub HapusSlotKeranjang(rowIndex As Integer)
+            If _tabelKeranjang Is Nothing Then Return
+            If rowIndex < 0 OrElse rowIndex >= _tabelKeranjang.Rows.Count Then Return
+
+            _tabelKeranjang.Rows.RemoveAt(rowIndex)
+            HitungGrandTotal()
+        End Sub
+
         Private Sub dgvDetail_CellContentClick(sender As Object, e As DataGridViewCellEventArgs) Handles dgvDetail.CellContentClick
             If e.RowIndex >= 0 AndAlso e.ColumnIndex = dgvDetail.Columns("colAksiHapus").Index Then
-                _tabelKeranjang.Rows.RemoveAt(e.RowIndex)
-                HitungGrandTotal()
+                HapusSlotKeranjang(e.RowIndex)
             End If
+        End Sub
+
+        Private Sub dgvDetail_KeyDown(sender As Object, e As KeyEventArgs) Handles dgvDetail.KeyDown
+            If e.KeyCode <> Keys.Enter AndAlso e.KeyCode <> Keys.Space Then Return
+            If dgvDetail.CurrentCell Is Nothing Then Return
+            If dgvDetail.CurrentCell.ColumnIndex <> dgvDetail.Columns("colAksiHapus").Index Then Return
+            If dgvDetail.CurrentCell.RowIndex < 0 Then Return
+
+            HapusSlotKeranjang(dgvDetail.CurrentCell.RowIndex)
+            e.Handled = True
+            e.SuppressKeyPress = True
         End Sub
 
         Private Sub btnNewOrder_Click(sender As Object, e As EventArgs) Handles btnNewOrder.Click
@@ -392,6 +534,8 @@ Namespace Forms
         ''' Menyimpan Transaksi Pemesanan (Master-Detail) secara Atomik menggunakan MySqlTransaction
         ''' </summary>
         Private Sub btnSaveOrder_Click(sender As Object, e As EventArgs) Handles btnSaveOrder.Click
+            If _sedangMemproses Then Return
+
             ' Validasi Input
             If String.IsNullOrWhiteSpace(txtNamaPemesan.Text) Then
                 ModErrorHandler.TampilkanPeringatan("Nama pemesan wajib diisi.", "Validasi Input")
@@ -401,6 +545,13 @@ Namespace Forms
 
             If String.IsNullOrWhiteSpace(txtNoTelepon.Text) Then
                 ModErrorHandler.TampilkanPeringatan("Nomor telepon pemesan wajib diisi.", "Validasi Input")
+                txtNoTelepon.Focus()
+                Return
+            End If
+
+            Dim tel As String = txtNoTelepon.Text.Trim()
+            If Not Regex.IsMatch(tel, "^\+?[0-9]{8,14}$") Then
+                ModErrorHandler.TampilkanPeringatan("Nomor telepon harus 8–14 digit angka, boleh diawali '+'.", "Validasi Input")
                 txtNoTelepon.Focus()
                 Return
             End If
@@ -445,6 +596,7 @@ Namespace Forms
             End If
 
             ' Eksekusi transaksi database secara atomik
+            SetOperasiSibuk(True, "Menyimpan transaksi...")
             Try
                 Using conn As MySqlConnection = ModKoneksi.BukaKoneksi()
                     Using trans As MySqlTransaction = conn.BeginTransaction()
@@ -569,6 +721,8 @@ Namespace Forms
                 End Using
             Catch ex As Exception
                 ModErrorHandler.TampilkanError("Gagal membuka koneksi atau memulai transaksi pemesanan", ex)
+            Finally
+                SetOperasiSibuk(False, "")
             End Try
         End Sub
 
@@ -580,6 +734,8 @@ Namespace Forms
         ''' Memuat riwayat seluruh pemesanan dari database (Read Operation)
         ''' </summary>
         Private Sub MuatRiwayatPemesanan()
+            _riwayatGagalDimuat = False
+            TampilkanStatusOperasi("Memuat riwayat pemesanan...")
             Try
                 Using conn As MySqlConnection = ModKoneksi.BukaKoneksi()
                     Const sql As String =
@@ -602,7 +758,14 @@ Namespace Forms
                 TerapkanFilterRiwayat()
 
             Catch ex As Exception
+                _riwayatGagalDimuat = True
+                _viewRiwayat = Nothing
+                _tabelRiwayat = Nothing
+                dgvRiwayat.DataSource = Nothing
                 ModErrorHandler.TampilkanError("Gagal memuat riwayat pemesanan", ex)
+                PerbaruiEmptyStateRiwayat()
+            Finally
+                TampilkanStatusOperasi("")
             End Try
         End Sub
 
@@ -657,7 +820,10 @@ Namespace Forms
         End Sub
 
         Private Sub TerapkanFilterRiwayat()
-            If _viewRiwayat Is Nothing Then Return
+            If _viewRiwayat Is Nothing Then
+                PerbaruiEmptyStateRiwayat()
+                Return
+            End If
 
             Dim keyword As String = txtCariBooking.Text.Trim().Replace("'", "''")
             Dim status As String = If(cboFilterStatus.SelectedItem IsNot Nothing, cboFilterStatus.SelectedItem.ToString(), "Semua Status")
@@ -673,6 +839,7 @@ Namespace Forms
             End If
 
             _viewRiwayat.RowFilter = String.Join(" AND ", filterParts)
+            PerbaruiEmptyStateRiwayat()
         End Sub
 
         Private Sub txtCariBooking_TextChanged(sender As Object, e As EventArgs) Handles txtCariBooking.TextChanged
@@ -688,6 +855,7 @@ Namespace Forms
         End Sub
 
         Private Sub btnRefresh_Click(sender As Object, e As EventArgs) Handles btnRefresh.Click
+            If _sedangMemproses Then Return
             MuatRiwayatPemesanan()
         End Sub
 
@@ -733,7 +901,7 @@ Namespace Forms
                             While reader.Read()
                                 Dim jamMulai As Integer = Convert.ToInt32(reader("jam_mulai"))
                                 Dim jamSelesai As Integer = (jamMulai + 1) Mod 24
-                                Dim statusAktif As String = If(Convert.ToBoolean(reader("aktif")), "Aktif", "Dibatalkan")
+                                Dim statusAktif As String = If(IsDBNull(reader("aktif")) OrElse Not Convert.ToBoolean(reader("aktif")), "Dibatalkan", "Aktif")
 
                                 detailTeks.AppendLine(String.Format(
                                     "{0}. {1} | Tgl: {2:dd/MM/yyyy} | Jam: {3:D2}:00-{4:D2}:00 | Tarif: Rp {5:N0} | [{6}]",
@@ -763,6 +931,8 @@ Namespace Forms
         ''' Mengubah status pemesanan atau pelunasan (Update Operation)
         ''' </summary>
         Private Sub btnUbahStatus_Click(sender As Object, e As EventArgs) Handles btnUbahStatus.Click
+            If _sedangMemproses Then Return
+
             If dgvRiwayat.CurrentRow Is Nothing Then
                 ModErrorHandler.TampilkanPeringatan("Pilih salah satu transaksi pemesanan di tabel riwayat terlebih dahulu.", "Peringatan")
                 Return
@@ -825,6 +995,7 @@ Namespace Forms
                 End If
 
                 ' Eksekusi update database secara atomik
+                SetOperasiSibuk(True, "Memperbarui status...")
                 Using conn As MySqlConnection = ModKoneksi.BukaKoneksi()
                     Using trans As MySqlTransaction = conn.BeginTransaction()
                         Try
@@ -872,6 +1043,8 @@ Namespace Forms
 
             Catch ex As Exception
                 ModErrorHandler.TampilkanError("Terjadi kesalahan saat memproses update status", ex)
+            Finally
+                SetOperasiSibuk(False, "")
             End Try
         End Sub
 
@@ -880,6 +1053,8 @@ Namespace Forms
         ''' Membebaskan slot aktif sehingga dapat dipesan kembali oleh pengguna lain.
         ''' </summary>
         Private Sub btnBatalkanBooking_Click(sender As Object, e As EventArgs) Handles btnBatalkanBooking.Click
+            If _sedangMemproses Then Return
+
             If dgvRiwayat.CurrentRow Is Nothing Then
                 ModErrorHandler.TampilkanPeringatan("Pilih salah satu transaksi pemesanan di tabel riwayat terlebih dahulu.", "Peringatan")
                 Return
@@ -902,11 +1077,12 @@ Namespace Forms
                     Return
                 End If
 
+                SetOperasiSibuk(True, "Membatalkan pemesanan...")
                 Using conn As MySqlConnection = ModKoneksi.BukaKoneksi()
                     Using trans As MySqlTransaction = conn.BeginTransaction()
                         Try
                             ' Nonaktifkan slot di detail_pemesanan agar jadwal bebas kembali
-                            Const sqlNonaktifSlot As String = "UPDATE detail_pemesanan SET aktif = FALSE WHERE id_pemesanan = @id;"
+                            Const sqlNonaktifSlot As String = "UPDATE detail_pemesanan SET aktif = NULL WHERE id_pemesanan = @id;"
                             Using cmdSlot As New MySqlCommand(sqlNonaktifSlot, conn, trans)
                                 cmdSlot.Parameters.AddWithValue("@id", idPemesanan)
                                 cmdSlot.ExecuteNonQuery()
@@ -936,7 +1112,41 @@ Namespace Forms
 
             Catch ex As Exception
                 ModErrorHandler.TampilkanError("Terjadi kesalahan saat memproses pembatalan", ex)
+            Finally
+                SetOperasiSibuk(False, "")
             End Try
+        End Sub
+
+        Private Function FormKotor() As Boolean
+            Return (_tabelKeranjang IsNot Nothing AndAlso _tabelKeranjang.Rows.Count > 0) OrElse
+                   Not String.IsNullOrWhiteSpace(txtNamaPemesan.Text) OrElse
+                   Not String.IsNullOrWhiteSpace(txtNoTelepon.Text) OrElse
+                   Not String.IsNullOrWhiteSpace(txtCatatan.Text)
+        End Function
+
+        Private Sub frmPemesanan_KeyDown(sender As Object, e As KeyEventArgs) Handles MyBase.KeyDown
+            If e.KeyCode <> Keys.Escape Then Return
+
+            Dim cboAktif As ComboBox = TryCast(ActiveControl, ComboBox)
+            If cboAktif IsNot Nothing AndAlso cboAktif.DroppedDown Then
+                cboAktif.DroppedDown = False
+                e.Handled = True
+                e.SuppressKeyPress = True
+                Return
+            End If
+
+            e.Handled = True
+            e.SuppressKeyPress = True
+
+            If FormKotor() Then
+                ModErrorHandler.TampilkanPeringatan(
+                    "Data pemesanan belum disimpan. Tekan Simpan Order, atau kosongkan form dengan Order Baru sebelum menutup.",
+                    "Data Belum Disimpan"
+                )
+                Return
+            End If
+
+            Close()
         End Sub
 
     End Class

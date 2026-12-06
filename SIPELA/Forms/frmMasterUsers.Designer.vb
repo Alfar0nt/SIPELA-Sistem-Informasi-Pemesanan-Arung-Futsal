@@ -44,6 +44,7 @@
             Me.txtCari = New System.Windows.Forms.TextBox()
             Me.lblCari = New System.Windows.Forms.Label()
             Me.dgvUsers = New System.Windows.Forms.DataGridView()
+            Me.lblEmptyUsers = New System.Windows.Forms.Label()
             Me.btnKembali = New System.Windows.Forms.Button()
             Me.pnlHeader.SuspendLayout()
             Me.grpInput.SuspendLayout()
@@ -127,7 +128,7 @@
             Me.btnBersihkan.BackColor = System.Drawing.Color.Gray
             Me.btnBersihkan.Cursor = System.Windows.Forms.Cursors.Hand
             Me.btnBersihkan.FlatStyle = System.Windows.Forms.FlatStyle.Flat
-            Me.btnBersihkan.ForeColor = System.Drawing.Color.White
+            Me.btnBersihkan.ForeColor = System.Drawing.Color.Black
             Me.btnBersihkan.Location = New System.Drawing.Point(20, 431)
             Me.btnBersihkan.Name = "btnBersihkan"
             Me.btnBersihkan.Size = New System.Drawing.Size(320, 35)
@@ -153,7 +154,7 @@
             Me.btnHapus.BackColor = System.Drawing.Color.DarkOrange
             Me.btnHapus.Cursor = System.Windows.Forms.Cursors.Hand
             Me.btnHapus.FlatStyle = System.Windows.Forms.FlatStyle.Flat
-            Me.btnHapus.ForeColor = System.Drawing.Color.White
+            Me.btnHapus.ForeColor = System.Drawing.Color.Black
             Me.btnHapus.Location = New System.Drawing.Point(20, 388)
             Me.btnHapus.Name = "btnHapus"
             Me.btnHapus.Size = New System.Drawing.Size(155, 35)
@@ -166,7 +167,7 @@
             Me.btnUbah.BackColor = System.Drawing.Color.SteelBlue
             Me.btnUbah.Cursor = System.Windows.Forms.Cursors.Hand
             Me.btnUbah.FlatStyle = System.Windows.Forms.FlatStyle.Flat
-            Me.btnUbah.ForeColor = System.Drawing.Color.White
+            Me.btnUbah.ForeColor = System.Drawing.Color.Black
             Me.btnUbah.Location = New System.Drawing.Point(185, 345)
             Me.btnUbah.Name = "btnUbah"
             Me.btnUbah.Size = New System.Drawing.Size(155, 35)
@@ -179,7 +180,7 @@
             Me.btnSimpan.BackColor = System.Drawing.Color.MediumSeaGreen
             Me.btnSimpan.Cursor = System.Windows.Forms.Cursors.Hand
             Me.btnSimpan.FlatStyle = System.Windows.Forms.FlatStyle.Flat
-            Me.btnSimpan.ForeColor = System.Drawing.Color.White
+            Me.btnSimpan.ForeColor = System.Drawing.Color.Black
             Me.btnSimpan.Location = New System.Drawing.Point(20, 345)
             Me.btnSimpan.Name = "btnSimpan"
             Me.btnSimpan.Size = New System.Drawing.Size(155, 35)
@@ -298,6 +299,7 @@
             Me.grpData.Controls.Add(Me.txtCari)
             Me.grpData.Controls.Add(Me.lblCari)
             Me.grpData.Controls.Add(Me.dgvUsers)
+            Me.grpData.Controls.Add(Me.lblEmptyUsers)
             Me.grpData.Font = New System.Drawing.Font("Segoe UI Semibold", 9.5!, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point)
             Me.grpData.Location = New System.Drawing.Point(400, 90)
             Me.grpData.Name = "grpData"
@@ -340,6 +342,19 @@
             Me.dgvUsers.Size = New System.Drawing.Size(495, 400)
             Me.dgvUsers.TabIndex = 0
             '
+            'lblEmptyUsers
+            '
+            Me.lblEmptyUsers.BackColor = System.Drawing.Color.WhiteSmoke
+            Me.lblEmptyUsers.Font = New System.Drawing.Font("Segoe UI", 9.0!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point)
+            Me.lblEmptyUsers.ForeColor = System.Drawing.Color.DimGray
+            Me.lblEmptyUsers.Location = New System.Drawing.Point(15, 60)
+            Me.lblEmptyUsers.Name = "lblEmptyUsers"
+            Me.lblEmptyUsers.Size = New System.Drawing.Size(495, 400)
+            Me.lblEmptyUsers.TabIndex = 3
+            Me.lblEmptyUsers.Text = "Belum ada data pengguna. Tambahkan pengguna baru lewat form di samping."
+            Me.lblEmptyUsers.TextAlign = System.Drawing.ContentAlignment.MiddleCenter
+            Me.lblEmptyUsers.Visible = False
+            '
             'btnKembali
             '
             Me.btnKembali.BackColor = System.Drawing.Color.DarkSlateBlue
@@ -364,6 +379,7 @@
             Me.Controls.Add(Me.grpData)
             Me.Controls.Add(Me.grpInput)
             Me.Controls.Add(Me.pnlHeader)
+            Me.CancelButton = Me.btnKembali
             Me.FormBorderStyle = System.Windows.Forms.FormBorderStyle.FixedSingle
             Me.MaximizeBox = False
             Me.Name = "frmMasterUsers"
@@ -405,6 +421,7 @@
         Friend WithEvents lblCari As System.Windows.Forms.Label
         Friend WithEvents txtCari As System.Windows.Forms.TextBox
         Friend WithEvents dgvUsers As System.Windows.Forms.DataGridView
+        Friend WithEvents lblEmptyUsers As System.Windows.Forms.Label
         Friend WithEvents btnKembali As System.Windows.Forms.Button
     End Class
 

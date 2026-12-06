@@ -14,6 +14,9 @@ Namespace Forms
         Private _tabelLapangan As DataTable
         Private _viewLapangan As DataView
         Private _idTerpilih As Integer = 0
+        Private _abaikanSeleksi As Boolean = False
+        Private _snapshotForm As String = String.Empty
+        Private _formSiap As Boolean = False
 
         Private Sub frmMasterLapangan_Load(sender As Object, e As EventArgs) Handles MyBase.Load
             Try
@@ -30,6 +33,7 @@ Namespace Forms
                 MuatJenisLantai()
                 MuatDataLapangan()
                 BersihkanForm()
+                _formSiap = True
             Catch ex As Exception
                 ModErrorHandler.TampilkanError("Gagal menyiapkan form Master Lapangan", ex)
             End Try
@@ -96,6 +100,7 @@ Namespace Forms
         End Sub
 
         Private Sub MuatDataLapangan()
+            _abaikanSeleksi = True
             Try
                 Using conn As MySqlConnection = ModKoneksi.BukaKoneksi()
                     Const sql As String =
@@ -115,7 +120,11 @@ Namespace Forms
                 dgvLapangan.ClearSelection()
             Catch ex As Exception
                 ModErrorHandler.TampilkanError("Gagal memuat data lapangan", ex)
+            Finally
+                _abaikanSeleksi = False
             End Try
+
+            PerbaruiEmptyState()
         End Sub
 
         Private Sub AturHeaderGrid()
@@ -146,20 +155,46 @@ Namespace Forms
             End If
         End Sub
 
+        Private Sub PerbaruiEmptyState()
+            Dim kosong As Boolean = (_tabelLapangan Is Nothing) OrElse (_tabelLapangan.Rows.Count = 0)
+            lblEmptyLapangan.Visible = kosong
+            If kosong Then lblEmptyLapangan.BringToFront()
+        End Sub
+
+        Private Function BuatSnapshot() As String
+            Return String.Join("|", txtIdLapangan.Text, txtNamaLapangan.Text, cmbJenisLantai.Text,
+                              numHargaPerJam.Value.ToString(), chkAktif.Checked.ToString())
+        End Function
+
+        Private Sub AmbilSnapshot()
+            _snapshotForm = BuatSnapshot()
+        End Sub
+
+        Private Function FormKotor() As Boolean
+            Return Not String.Equals(BuatSnapshot(), _snapshotForm, StringComparison.Ordinal)
+        End Function
+
         Private Sub BersihkanForm()
-            _idTerpilih = 0
-            txtIdLapangan.Text = "(Otomatis)"
-            txtNamaLapangan.Clear()
-            If cmbJenisLantai.Items.Count > 0 Then cmbJenisLantai.SelectedIndex = 0
-            numHargaPerJam.Value = 100000D
-            chkAktif.Checked = True
+            _abaikanSeleksi = True
+            Try
+                _idTerpilih = 0
+                txtIdLapangan.Text = "(Otomatis)"
+                txtNamaLapangan.Clear()
+                If cmbJenisLantai.Items.Count > 0 Then cmbJenisLantai.SelectedIndex = 0
+                numHargaPerJam.Value = 100000D
+                chkAktif.Checked = True
 
-            btnSimpan.Enabled = True
-            btnUbah.Enabled = False
-            btnHapus.Enabled = False
-            btnHapusPermanen.Enabled = False
+                btnSimpan.Enabled = True
+                btnUbah.Enabled = False
+                btnHapus.Enabled = False
+                btnHapusPermanen.Enabled = False
 
-            dgvLapangan.ClearSelection()
+                dgvLapangan.ClearSelection()
+            Finally
+                _abaikanSeleksi = False
+            End Try
+
+            AmbilSnapshot()
             txtNamaLapangan.Focus()
         End Sub
 
@@ -364,14 +399,17 @@ Namespace Forms
             BersihkanForm()
         End Sub
 
-        Private Sub dgvLapangan_CellClick(sender As Object, e As DataGridViewCellEventArgs) Handles dgvLapangan.CellClick
-            If e.RowIndex < 0 Then Return
+        Private Sub dgvLapangan_SelectionChanged(sender As Object, e As EventArgs) Handles dgvLapangan.SelectionChanged
+            If _abaikanSeleksi Then Return
 
-            Dim row As DataGridViewRow = dgvLapangan.Rows(e.RowIndex)
-            If row.IsNewRow Then Return
+            Dim row As DataGridViewRow = dgvLapangan.CurrentRow
+            If row Is Nothing OrElse row.Index < 0 OrElse Not row.Selected Then Return
 
             Try
-                _idTerpilih = Convert.ToInt32(row.Cells("id_lapangan").Value)
+                Dim idBaru As Integer = Convert.ToInt32(row.Cells("id_lapangan").Value)
+                If idBaru = _idTerpilih Then Return
+
+                _idTerpilih = idBaru
                 txtIdLapangan.Text = _idTerpilih.ToString()
                 txtNamaLapangan.Text = Convert.ToString(row.Cells("nama_lapangan").Value)
 
@@ -390,6 +428,8 @@ Namespace Forms
                 btnUbah.Enabled = True
                 btnHapus.Enabled = True
                 btnHapusPermanen.Enabled = True
+
+                AmbilSnapshot()
             Catch ex As Exception
                 ModErrorHandler.TampilkanError("Gagal memilih data dari tabel", ex)
             End Try
@@ -408,6 +448,20 @@ Namespace Forms
 
         Private Sub btnKembali_Click(sender As Object, e As EventArgs) Handles btnKembali.Click
             Me.Close()
+        End Sub
+
+        Private Sub frmMasterLapangan_FormClosing(sender As Object, e As FormClosingEventArgs) Handles MyBase.FormClosing
+            If e.CloseReason = CloseReason.ApplicationExitCall Then Return
+            If Not _formSiap Then Return
+            If Not FormKotor() Then Return
+
+            If MessageBox.Show(
+                "Ada perubahan yang belum disimpan. Tutup form dan buang perubahan?",
+                "Konfirmasi Tutup",
+                MessageBoxButtons.YesNo,
+                MessageBoxIcon.Warning) <> DialogResult.Yes Then
+                e.Cancel = True
+            End If
         End Sub
 
     End Class

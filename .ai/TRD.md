@@ -1,7 +1,7 @@
 # TRD — Technical Requirements Document
 
-> **Versi**: 1.3 — Week 10, Week 11, Week 12, & Week 13 Deliverable  
-> **Tanggal**: 27 November 2026
+> **Versi**: 1.4 — Week 10–13 + Fase 12 (Checklist Week 15 & Target Video Week 14)  
+> **Tanggal**: 6 Desember 2026  
 
 ---
 
@@ -17,7 +17,7 @@
 | **DB Connector** | `MySql.Data` (Connector/NET) | NuGet `v26.10.0` |
 | **Hashing** | `System.Security.Cryptography` (SHA-256) | Terpusat di `ModSecurity.HashSHA256` |
 | **Charting** | `WinForms.DataVisualization` (NuGet) | `System.Windows.Forms.DataVisualization.Charting` |
-| **Reporting & Export** | `System.Drawing.Printing.PrintDocument` + `PrintPreviewDialog` + Native UTF-8 BOM CSV Exporter | 0 dependency eksternal, 100% stabil di .NET 10 |
+| **Reporting & Export** | `System.Drawing.Printing.PrintDocument` + `PrintPreviewDialog` + Native UTF-8 BOM CSV Exporter | Pengganti Crystal Reports (tidak mendukung `.NET 10` secara native); 100% stabil di `net10.0-windows` |
 | **OS** | Windows 11 | — |
 
 ---
@@ -143,8 +143,8 @@ SIPELA-Sistem-Informasi-Pemesanan-Arung-Futsal/
    - Menggunakan helper `SafeString`, `SafeInt`, `SafeDecimal`, `SafeDate` untuk mencegah error `InvalidCastException` saat nilai `DBNull`.
 3. **Ekspor CSV (Excel-Ready)**:
    - Encoding `UTF8Encoding(True)` (UTF-8 dengan BOM) + escaping RFC 4180 agar file langsung terbuka rapi di Microsoft Excel beserta header filter dan blok ringkasan agregasi.
-4. **Cetak & Save as PDF (`PrintDocument` + `PrintPreviewDialog`)**:
-   - Mendukung 3 mode cetak: Laporan Transaksi & Pendapatan (Landscape multi-halaman otomatis), Struk / Invoice Booking Terpilih (Portrait dinamis per `kode_booking`), dan Ringkasan Bulanan & Okupansi (Portrait).
+4. **Cetak & Save as PDF (`PrintDocument` — Pengganti Crystal Report di .NET 10)**:
+   - Mendukung 3 mode cetak: Laporan Transaksi & Pendapatan (Landscape multi-halaman otomatis), Struk / Invoice Booking Terpilih (Portrait dinamis per `kode_booking`, cek rincian slot kosong, dan label `"Dibatalkan"` untuk sisa tagihan `Kedaluwarsa`), serta Ringkasan Bulanan & Okupansi (Portrait), dengan disposal `StringFormat` (`Using`) dan reset state saat validasi rentang tanggal gagal.
 
 ---
 
@@ -152,7 +152,8 @@ SIPELA-Sistem-Informasi-Pemesanan-Arung-Futsal/
 
 | Aspek / Package | Detail |
 |---|---|
-| **Password & Auth** | SHA-256 hash + lock 15 menit setelah 5× gagal login |
+| **Password & Auth** | SHA-256 hash + lock 15 menit setelah 5× gagal login + reset penuh input (`ResetFormLogin`) saat logout |
 | **SQL Injection** | 100% Parameterized queries (`@parameter`) |
-| **Role-Based Access** | `frmMasterLapangan`, `frmMasterUsers`, dan `frmLaporan` dibatasi khusus **Owner** (disembunyikan via `Visible = False` di `frmMenuUtama` sekaligus dijaga di `Form_Load` masing-masing form); `Admin` hanya mengakses Dashboard & `frmPemesanan` |
+| **Input Validation & Sync** | Validasi telepon (`^\+?[0-9]{8,14}$`), tanggal main `>= Today`, jam terpilih, dan pembebasan slot pembatalan dengan `aktif = NULL` (konsisten dengan `uq_slot_aktif`) |
+| **Role-Based Access** | `frmMasterLapangan`, `frmMasterUsers`, dan `frmLaporan` dibatasi khusus **Owner** (disembunyikan via `Visible = False` di `frmMenuUtama` sekaligus dijaga via `ModSesi.IsOwner` di `Form_Load` masing-masing form); `Admin` hanya mengakses Dashboard & `frmPemesanan` |
 | **NuGet Packages** | `MySql.Data` v26.10.0 & `WinForms.DataVisualization` terpasang di `SIPELA.vbproj` |

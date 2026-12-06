@@ -1,7 +1,7 @@
 # DESIGN — UI Design Specification
 
-> **Versi**: 1.3 — Week 10, Week 11, Week 12, & Week 13 Deliverable  
-> **Tanggal**: 27 November 2026  
+> **Versi**: 1.4 — Week 10–13 + Fase 12 (Checklist Week 15 & Target Video Week 14)  
+> **Tanggal**: 6 Desember 2026  
 > **Style**: Sederhana / Standard Windows Forms
 
 ---
@@ -70,7 +70,7 @@
   - **`pnlSidebar`** (`Dock = Left`, `Width = 230`, `BackColor = #1B365D`): berisi `btnNavDashboard`, `btnNavMasterLapangan`, `btnNavMasterUsers`, `btnNavPemesanan`, `btnNavLaporan` (mengakses Tab 1 Transaksi & Tab 2 Ringkasan Bulanan/Okupansi), serta `btnLogout` (`Dock = Bottom`). Tombol placeholder (`btnPembayaran`, `btnJadwal`) dihapus.
   - **`pnlHeader`** (`Dock = Top`, `Height = 64`, `BackColor = White`): menampilkan `lblPageTitle` di kiri dan `lblUserInfo` (`User: {NamaLengkap} | Role: {Role}`) di kanan.
   - **`pnlWorkspace`** (`Dock = Fill`, `BackColor = #F5F7FA`):
-    - 2 KPI Summary Cards: `pnlCardTrx` (`lblTotalTrx` — Total Pemesanan Hari Ini) dan `pnlCardRev` (`lblTotalRevenue` — Total Pendapatan Hari Ini).
+    - 2 KPI Summary Cards: `pnlCardTrx` (`lblTotalTrx` — Total Pemesanan Hari Ini, mengecualikan status `Kedaluwarsa`) dan `pnlCardRev` (`lblTotalRevenue` — Total Pendapatan Hari Ini / arus kas masuk pembayaran).
     - `pnlChartBox` berisi `chrSalesTrend` (`WinForms.DataVisualization` Column Chart — Top 5 Lapangan Terlaris), dengan konfigurasi `ChartArea`/`Series`/`Title` di `KonfigurasiChart()` (runtime `frmMenuUtama.vb`) agar `Designer.vb` bebas `With...End With`.
 - **RBAC**: `Owner` melihat semua menu (`Visible = True`); `Admin` hanya melihat `btnNavDashboard` & `btnNavPemesanan` (`btnNavMasterLapangan`, `btnNavMasterUsers`, `btnNavLaporan` -> `Visible = False`).
 

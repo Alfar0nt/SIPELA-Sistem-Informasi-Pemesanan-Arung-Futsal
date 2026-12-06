@@ -257,7 +257,7 @@ Namespace Forms
             '
             Me.lblTotalSlot.AutoSize = True
             Me.lblTotalSlot.Font = New System.Drawing.Font("Segoe UI", 13.0!, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point)
-            Me.lblTotalSlot.ForeColor = System.Drawing.Color.SteelBlue
+            Me.lblTotalSlot.ForeColor = System.Drawing.Color.FromArgb(53, 97, 127)
             Me.lblTotalSlot.Location = New System.Drawing.Point(10, 28)
             Me.lblTotalSlot.Name = "lblTotalSlot"
             Me.lblTotalSlot.Size = New System.Drawing.Size(58, 25)
@@ -290,7 +290,7 @@ Namespace Forms
             '
             Me.lblGrandTotalSewa.AutoSize = True
             Me.lblGrandTotalSewa.Font = New System.Drawing.Font("Segoe UI", 13.0!, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point)
-            Me.lblGrandTotalSewa.ForeColor = System.Drawing.Color.SeaGreen
+            Me.lblGrandTotalSewa.ForeColor = System.Drawing.Color.FromArgb(36, 107, 75)
             Me.lblGrandTotalSewa.Location = New System.Drawing.Point(10, 28)
             Me.lblGrandTotalSewa.Name = "lblGrandTotalSewa"
             Me.lblGrandTotalSewa.Size = New System.Drawing.Size(48, 25)
@@ -510,11 +510,15 @@ Namespace Forms
             '
             'btnResetFilter
             '
-            Me.btnResetFilter.BackColor = System.Drawing.Color.Gray
+            Me.btnResetFilter.BackColor = System.Drawing.Color.White
             Me.btnResetFilter.Cursor = System.Windows.Forms.Cursors.Hand
+            Me.btnResetFilter.FlatAppearance.BorderColor = System.Drawing.Color.FromArgb(31, 54, 93)
+            Me.btnResetFilter.FlatAppearance.BorderSize = 1
+            Me.btnResetFilter.FlatAppearance.MouseOverBackColor = System.Drawing.Color.FromArgb(230, 238, 247)
+            Me.btnResetFilter.FlatAppearance.MouseDownBackColor = System.Drawing.Color.FromArgb(214, 227, 242)
             Me.btnResetFilter.FlatStyle = System.Windows.Forms.FlatStyle.Flat
             Me.btnResetFilter.Font = New System.Drawing.Font("Segoe UI", 9.0!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point)
-            Me.btnResetFilter.ForeColor = System.Drawing.Color.White
+            Me.btnResetFilter.ForeColor = System.Drawing.Color.FromArgb(31, 54, 93)
             Me.btnResetFilter.Location = New System.Drawing.Point(755, 48)
             Me.btnResetFilter.Name = "btnResetFilter"
             Me.btnResetFilter.Size = New System.Drawing.Size(120, 34)
@@ -549,7 +553,7 @@ Namespace Forms
             '
             'btnExportCsv
             '
-            Me.btnExportCsv.BackColor = System.Drawing.Color.MediumSeaGreen
+            Me.btnExportCsv.BackColor = System.Drawing.Color.FromArgb(33, 122, 80)
             Me.btnExportCsv.Cursor = System.Windows.Forms.Cursors.Hand
             Me.btnExportCsv.FlatStyle = System.Windows.Forms.FlatStyle.Flat
             Me.btnExportCsv.Font = New System.Drawing.Font("Segoe UI", 9.0!, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point)
@@ -577,7 +581,7 @@ Namespace Forms
             '
             'btnCetakStruk
             '
-            Me.btnCetakStruk.BackColor = System.Drawing.Color.SteelBlue
+            Me.btnCetakStruk.BackColor = System.Drawing.Color.FromArgb(53, 104, 137)
             Me.btnCetakStruk.Cursor = System.Windows.Forms.Cursors.Hand
             Me.btnCetakStruk.FlatStyle = System.Windows.Forms.FlatStyle.Flat
             Me.btnCetakStruk.Font = New System.Drawing.Font("Segoe UI", 9.0!, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point)
@@ -591,11 +595,15 @@ Namespace Forms
             '
             'btnTutup
             '
-            Me.btnTutup.BackColor = System.Drawing.Color.Gray
+            Me.btnTutup.BackColor = System.Drawing.Color.White
             Me.btnTutup.Cursor = System.Windows.Forms.Cursors.Hand
+            Me.btnTutup.FlatAppearance.BorderColor = System.Drawing.Color.FromArgb(31, 54, 93)
+            Me.btnTutup.FlatAppearance.BorderSize = 1
+            Me.btnTutup.FlatAppearance.MouseOverBackColor = System.Drawing.Color.FromArgb(230, 238, 247)
+            Me.btnTutup.FlatAppearance.MouseDownBackColor = System.Drawing.Color.FromArgb(214, 227, 242)
             Me.btnTutup.FlatStyle = System.Windows.Forms.FlatStyle.Flat
             Me.btnTutup.Font = New System.Drawing.Font("Segoe UI", 9.0!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point)
-            Me.btnTutup.ForeColor = System.Drawing.Color.White
+            Me.btnTutup.ForeColor = System.Drawing.Color.FromArgb(31, 54, 93)
             Me.btnTutup.Location = New System.Drawing.Point(925, 10)
             Me.btnTutup.Name = "btnTutup"
             Me.btnTutup.Size = New System.Drawing.Size(110, 36)
@@ -673,7 +681,7 @@ Namespace Forms
             '
             Me.lblBlnTotalPendapatan.AutoSize = True
             Me.lblBlnTotalPendapatan.Font = New System.Drawing.Font("Segoe UI", 13.0!, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point)
-            Me.lblBlnTotalPendapatan.ForeColor = System.Drawing.Color.SeaGreen
+            Me.lblBlnTotalPendapatan.ForeColor = System.Drawing.Color.FromArgb(36, 107, 75)
             Me.lblBlnTotalPendapatan.Location = New System.Drawing.Point(10, 28)
             Me.lblBlnTotalPendapatan.Name = "lblBlnTotalPendapatan"
             Me.lblBlnTotalPendapatan.Size = New System.Drawing.Size(48, 25)
@@ -739,7 +747,7 @@ Namespace Forms
             '
             Me.lblBlnTotalSlot.AutoSize = True
             Me.lblBlnTotalSlot.Font = New System.Drawing.Font("Segoe UI", 13.0!, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point)
-            Me.lblBlnTotalSlot.ForeColor = System.Drawing.Color.SteelBlue
+            Me.lblBlnTotalSlot.ForeColor = System.Drawing.Color.FromArgb(53, 97, 127)
             Me.lblBlnTotalSlot.Location = New System.Drawing.Point(10, 28)
             Me.lblBlnTotalSlot.Name = "lblBlnTotalSlot"
             Me.lblBlnTotalSlot.Size = New System.Drawing.Size(58, 25)
@@ -772,7 +780,7 @@ Namespace Forms
             '
             Me.lblBlnRataOkupansi.AutoSize = True
             Me.lblBlnRataOkupansi.Font = New System.Drawing.Font("Segoe UI", 13.0!, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point)
-            Me.lblBlnRataOkupansi.ForeColor = System.Drawing.Color.DarkOrange
+            Me.lblBlnRataOkupansi.ForeColor = System.Drawing.Color.FromArgb(138, 75, 0)
             Me.lblBlnRataOkupansi.Location = New System.Drawing.Point(10, 28)
             Me.lblBlnRataOkupansi.Name = "lblBlnRataOkupansi"
             Me.lblBlnRataOkupansi.Size = New System.Drawing.Size(65, 25)
@@ -849,7 +857,7 @@ Namespace Forms
             '
             'btnExportBulananCsv
             '
-            Me.btnExportBulananCsv.BackColor = System.Drawing.Color.MediumSeaGreen
+            Me.btnExportBulananCsv.BackColor = System.Drawing.Color.FromArgb(33, 122, 80)
             Me.btnExportBulananCsv.Cursor = System.Windows.Forms.Cursors.Hand
             Me.btnExportBulananCsv.FlatStyle = System.Windows.Forms.FlatStyle.Flat
             Me.btnExportBulananCsv.Font = New System.Drawing.Font("Segoe UI", 9.0!, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point)
@@ -883,6 +891,7 @@ Namespace Forms
             Me.ClientSize = New System.Drawing.Size(1060, 680)
             Me.Controls.Add(Me.tabLaporan)
             Me.Controls.Add(Me.pnlHeader)
+            Me.CancelButton = Me.btnTutup
             Me.Font = New System.Drawing.Font("Segoe UI", 9.0!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point)
             Me.Name = "frmLaporan"
             Me.StartPosition = System.Windows.Forms.FormStartPosition.CenterParent

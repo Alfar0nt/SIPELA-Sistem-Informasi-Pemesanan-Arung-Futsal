@@ -11,12 +11,31 @@ Namespace Forms
     Public Class frmLogin
 
         Private Sub frmLogin_Load(sender As Object, e As EventArgs) Handles MyBase.Load
-            lblStatus.Text = String.Empty
+            ResetFormLogin()
+            txtUsername.Focus()
+        End Sub
+
+        ''' <summary>
+        ''' Mengosongkan seluruh isian form login. Dipakai bersama oleh Load dan
+        ''' MenuUtama_FormClosed (logout) agar status form selalu konsisten.
+        ''' </summary>
+        Private Sub ResetFormLogin()
+            chkShowPass.Checked = False
+            ' CheckedChanged hanya terpicu bila nilainya berubah; set eksplisit agar selalu reset.
+            txtPassword.UseSystemPasswordChar = True
             txtUsername.Clear()
             txtPassword.Clear()
-            chkShowPass.Checked = False
-            txtPassword.UseSystemPasswordChar = True
-            txtUsername.Focus()
+            lblStatus.Text = String.Empty
+        End Sub
+
+        ' Escape membatalkan isian aktif tanpa menutup aplikasi (btnKeluar memakai Application.Exit).
+        Private Sub frmLogin_KeyDown(sender As Object, e As KeyEventArgs) Handles MyBase.KeyDown
+            If e.KeyCode = Keys.Escape Then
+                ResetFormLogin()
+                txtUsername.Focus()
+                e.Handled = True
+                e.SuppressKeyPress = True
+            End If
         End Sub
 
         Private Sub btnLogin_Click(sender As Object, e As EventArgs) Handles btnLogin.Click
@@ -143,8 +162,7 @@ Namespace Forms
         End Sub
 
         Private Sub MenuUtama_FormClosed(sender As Object, e As FormClosedEventArgs)
-            txtPassword.Clear()
-            lblStatus.Text = String.Empty
+            ResetFormLogin()
             Me.Show()
             txtUsername.Focus()
         End Sub

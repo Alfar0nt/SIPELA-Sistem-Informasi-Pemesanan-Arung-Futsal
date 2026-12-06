@@ -181,7 +181,7 @@
             Me.btnSaveOrder.Cursor = System.Windows.Forms.Cursors.Hand
             Me.btnSaveOrder.FlatStyle = System.Windows.Forms.FlatStyle.Flat
             Me.btnSaveOrder.Font = New System.Drawing.Font("Segoe UI", 9.5!, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point)
-            Me.btnSaveOrder.ForeColor = System.Drawing.Color.White
+            Me.btnSaveOrder.ForeColor = System.Drawing.Color.Black
             Me.btnSaveOrder.Location = New System.Drawing.Point(420, 15)
             Me.btnSaveOrder.Name = "btnSaveOrder"
             Me.btnSaveOrder.Size = New System.Drawing.Size(155, 38)
@@ -195,7 +195,7 @@
             Me.btnNewOrder.Cursor = System.Windows.Forms.Cursors.Hand
             Me.btnNewOrder.FlatStyle = System.Windows.Forms.FlatStyle.Flat
             Me.btnNewOrder.Font = New System.Drawing.Font("Segoe UI", 9.0!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point)
-            Me.btnNewOrder.ForeColor = System.Drawing.Color.White
+            Me.btnNewOrder.ForeColor = System.Drawing.Color.Black
             Me.btnNewOrder.Location = New System.Drawing.Point(295, 15)
             Me.btnNewOrder.Name = "btnNewOrder"
             Me.btnNewOrder.Size = New System.Drawing.Size(115, 38)
@@ -300,7 +300,7 @@
             Me.btnClearSlot.Cursor = System.Windows.Forms.Cursors.Hand
             Me.btnClearSlot.FlatStyle = System.Windows.Forms.FlatStyle.Flat
             Me.btnClearSlot.Font = New System.Drawing.Font("Segoe UI", 9.0!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point)
-            Me.btnClearSlot.ForeColor = System.Drawing.Color.White
+            Me.btnClearSlot.ForeColor = System.Drawing.Color.Black
             Me.btnClearSlot.Location = New System.Drawing.Point(440, 108)
             Me.btnClearSlot.Name = "btnClearSlot"
             Me.btnClearSlot.Size = New System.Drawing.Size(135, 34)
@@ -314,7 +314,7 @@
             Me.btnAddSlot.Cursor = System.Windows.Forms.Cursors.Hand
             Me.btnAddSlot.FlatStyle = System.Windows.Forms.FlatStyle.Flat
             Me.btnAddSlot.Font = New System.Drawing.Font("Segoe UI", 9.0!, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point)
-            Me.btnAddSlot.ForeColor = System.Drawing.Color.White
+            Me.btnAddSlot.ForeColor = System.Drawing.Color.Black
             Me.btnAddSlot.Location = New System.Drawing.Point(295, 108)
             Me.btnAddSlot.Name = "btnAddSlot"
             Me.btnAddSlot.Size = New System.Drawing.Size(135, 34)
@@ -460,7 +460,7 @@
             Me.chkDpTerbayar.Checked = True
             Me.chkDpTerbayar.CheckState = System.Windows.Forms.CheckState.Checked
             Me.chkDpTerbayar.Font = New System.Drawing.Font("Segoe UI", 9.5!, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point)
-            Me.chkDpTerbayar.ForeColor = System.Drawing.Color.MediumSeaGreen
+            Me.chkDpTerbayar.ForeColor = System.Drawing.Color.DarkSlateBlue
             Me.chkDpTerbayar.Location = New System.Drawing.Point(15, 440)
             Me.chkDpTerbayar.Name = "chkDpTerbayar"
             Me.chkDpTerbayar.Size = New System.Drawing.Size(193, 21)
@@ -618,7 +618,7 @@
             Me.btnUbahStatus.BackColor = System.Drawing.Color.SteelBlue
             Me.btnUbahStatus.Cursor = System.Windows.Forms.Cursors.Hand
             Me.btnUbahStatus.FlatStyle = System.Windows.Forms.FlatStyle.Flat
-            Me.btnUbahStatus.ForeColor = System.Drawing.Color.White
+            Me.btnUbahStatus.ForeColor = System.Drawing.Color.Black
             Me.btnUbahStatus.Location = New System.Drawing.Point(585, 10)
             Me.btnUbahStatus.Name = "btnUbahStatus"
             Me.btnUbahStatus.Size = New System.Drawing.Size(175, 35)
@@ -644,7 +644,7 @@
             Me.btnRefresh.BackColor = System.Drawing.Color.Gray
             Me.btnRefresh.Cursor = System.Windows.Forms.Cursors.Hand
             Me.btnRefresh.FlatStyle = System.Windows.Forms.FlatStyle.Flat
-            Me.btnRefresh.ForeColor = System.Drawing.Color.White
+            Me.btnRefresh.ForeColor = System.Drawing.Color.Black
             Me.btnRefresh.Location = New System.Drawing.Point(15, 10)
             Me.btnRefresh.Name = "btnRefresh"
             Me.btnRefresh.Size = New System.Drawing.Size(130, 35)
@@ -687,11 +687,11 @@
             Me.btnCari.BackColor = System.Drawing.Color.SlateGray
             Me.btnCari.Cursor = System.Windows.Forms.Cursors.Hand
             Me.btnCari.FlatStyle = System.Windows.Forms.FlatStyle.Flat
-            Me.btnCari.ForeColor = System.Drawing.Color.White
+            Me.btnCari.ForeColor = System.Drawing.Color.Black
             Me.btnCari.Location = New System.Drawing.Point(405, 10)
             Me.btnCari.Name = "btnCari"
             Me.btnCari.Size = New System.Drawing.Size(80, 30)
-            Me.btnCari.TabIndex = 4
+            Me.btnCari.TabIndex = 2
             Me.btnCari.Text = "Cari"
             Me.btnCari.UseVisualStyleBackColor = False
             '

@@ -1,14 +1,14 @@
 # IMPLEMENTATION-PLAN — Rencana Implementasi
 
-> **Versi**: 1.3 — Week 10, Week 11, Week 12, & Week 13 Deliverable  
-> **Tanggal**: 27 November 2026  
-> **Status**: Selesai Diimplementasikan (Terverifikasi `dotnet build` — 0 Warning, 0 Error)
+> **Versi**: 1.4 — Week 10–13 + Fase 12 Revisi Checklist Week 15 & Target Video Week 14  
+> **Tanggal**: 6 Desember 2026  
+> **Status**: Selesai Diimplementasikan (Fase 1–12 Terverifikasi `dotnet build` — 0 Warning, 0 Error)
 
 ---
 
 ## Ringkasan
 
-Total **10 fase**, diurutkan berdasarkan dependensi. Seluruh fase 1 s.d. 10 (Week 10 Master Forms, Week 11 Transaksi Master-Detail, dan Week 12 Laporan & Ekspor/Cetak) telah berhasil diimplementasikan dan diverifikasi tanpa error.
+Total **12 fase**, diurutkan berdasarkan dependensi. Fase 1 s.d. 11 (Week 10–13) dan **Fase 12** (revisi & pemenuhan **Week 15 Final Project Checklist** + target **Week 14** dengan 3 Worker paralel) telah selesai diimplementasikan, diintegrasikan ke `main`, dan diverifikasi lolos `dotnet build` tanpa error maupun warning.
 
 ---
 
@@ -262,3 +262,47 @@ flowchart TD
 | 22 | `SIPELA/Forms/frmLaporan.vb` | 10 | [x] Selesai | Form laporan relasional, agregasi, export CSV/Excel, & cetak PDF/Struk |
 | 23 | `SIPELA/Forms/frmLaporan.Designer.vb` | 10 | [x] Selesai | Form laporan UI designer (2 tab: Transaksi & Ringkasan Bulanan) |
 | 24 | `SIPELA/Forms/frmLaporan.resx` | 10 | [x] Selesai | Resource file untuk `frmLaporan` (Visual Studio Designer support) |
+
+---
+
+## Fase 12: Revisi Checklist Week 15 & Target Video Week 14 (Paralel 3 Worker)
+
+**Tujuan**: Menutup seluruh gap hasil audit terhadap `Week 15 Final Project Checklist - English.pdf`, memverifikasi scenario uji wajib, mencatat penggantian Crystal Report → `PrintDocument` (.NET 10), dan menyiapkan materi Video Week 14 + Answer Format.
+
+### Catatan Arsitektur & Checklist
+- **D3 (Crystal Report → `PrintDocument`)**: Proyek menargetkan `.NET 10.0` (`net10.0-windows`) yang tidak didukung native Crystal Reports. Pelaporan, Struk/Invoice, dan Save-to-PDF diimplementasikan via `System.Drawing.Printing.PrintDocument` + `PrintPreviewDialog` (`frmLaporan.vb`) + ekspor UTF-8 BOM CSV. Wajib dicatat eksplisit di `README.md` & `.ai/*` agar tidak terlupa saat demo/review dosen.
+- **A2 (`ModKoneksi.vb`)**: Tetap menggunakan `ModKoneksi.BukaKoneksi()` sesuai standar proyek sejak Week 10 (tanpa alias/wrapper tambahan yang tidak perlu).
+- **D1 (`frmPemesanan` di Dashboard)**: Terhubung penuh melalui sidebar `btnNavPemesanan` (`BukaDialog(Of frmPemesanan)`) dengan auto-refresh KPI & chart setelah dialog ditutup.
+
+### ## Worker 1 (`wE:p2`) — Auth, Logout, & RBAC Guard
+**Scope Kepemilikan File**: `SIPELA/Forms/frmLogin.vb`, `SIPELA/Forms/frmMasterUsers.vb`
+
+| # | Task | Detail | Status | DoD (Definition of Done) |
+|---|---|---|---|---|
+| 12.1 | Clear seluruh field saat Logout (**B4**) | Di `frmLogin.vb` (`MenuUtama_FormClosed` & `frmLogin_Load`, bisa via `ResetFormLogin()`), pastikan `chkShowPass.Checked = False`, `txtPassword.UseSystemPasswordChar = True` (eksplisit), `txtUsername.Clear()`, `txtPassword.Clear()`, `lblStatus.Text = String.Empty`, lalu `txtUsername.Focus()` setelah `Me.Show()`. | [x] Selesai | Setelah logout dari `frmMenuUtama`, `txtUsername`, `txtPassword`, `lblStatus` kosong, `chkShowPass` unchecked, dan `UseSystemPasswordChar = True`; fokus di `txtUsername`. Lolos `cmd.exe /c dotnet build SIPELA\SIPELA.vbproj` 0 error/0 warning. |
+| 12.2 | RBAC Guard di `frmMasterUsers` (**B3**) | Di `frmMasterUsers.vb` (`frmMasterUsers_Load`, awal blok `Try` sebelum `KonfigurasiTampilan()`/`MuatDataUsers()`), tambahkan validasi `If Not ModSesi.IsLoggedIn OrElse Not ModSesi.IsOwner Then` (tampilkan peringatan + `Me.Close()` + `Return`), konsisten dengan `frmMasterLapangan.vb` dan `frmLaporan.vb`. | [x] Selesai | Non-Owner / belum login tidak dapat membuka `frmMasterUsers` dan tidak mengeksekusi query `MuatDataUsers()`. Lolos `cmd.exe /c dotnet build SIPELA\SIPELA.vbproj` 0 error/0 warning. |
+
+### ## Worker 2 (`wE:p3`) — Transaksi Slot Sync & Validasi Input
+**Scope Kepemilikan File**: `SIPELA/Forms/frmPemesanan.vb`
+
+| # | Task | Detail | Status | DoD (Definition of Done) |
+|---|---|---|---|---|
+| 12.3 | Fix pelepasan slot saat pembatalan & null-safe detail (**C4**) | 1) Di `frmPemesanan.vb` (`btnBatalkanBooking_Click`), ubah `UPDATE detail_pemesanan SET aktif = FALSE` menjadi `UPDATE detail_pemesanan SET aktif = NULL`.<br>2) Di `frmPemesanan.vb:736` (`btnLihatDetail_Click`), perbaiki `Convert.ToBoolean(reader("aktif"))` menjadi null-safe `If(IsDBNull(reader("aktif")) OrElse Not Convert.ToBoolean(reader("aktif")), "Dibatalkan", "Aktif")` agar membuka detail booking batal tidak crash. | [x] Selesai | Slot batal menjadi `aktif = NULL` (bebas dipesan ulang & dibatalkan berulang tanpa bentrok `uq_slot_aktif`); klik `btnLihatDetail` pada booking yang sudah dibatalkan tidak melempar `InvalidCastException`. Lolos `cmd.exe /c dotnet build SIPELA\SIPELA.vbproj` 0 error/0 warning. |
+| 12.4 | Validasi `txtNoTelepon` & slot tanggal/jam (**E1**) | 1) Di `btnSaveOrder_Click`, validasi `txtNoTelepon` dengan pola `^\+?[0-9]{8,14}$` (maks 15 karakter sesuai `VARCHAR(15)`/`MaxLength=15`).<br>2) Di `btnAddSlot_Click`, tambah guard ringan `dtpTanggalMain.Value.Date < DateTime.Today` dan `cboJamMulai.SelectedValue Is Nothing`. | [x] Selesai | Input non-digit/panjang salah pada `txtNoTelepon`, tanggal lampau, atau jam kosong ditolak via `ModErrorHandler.TampilkanPeringatan` sebelum transaksi DB. Lolos `cmd.exe /c dotnet build SIPELA\SIPELA.vbproj` 0 error/0 warning. |
+
+### ## Worker 3 (`wE:p4`) — Dashboard KPI & Audit Laporan/Validasi
+**Scope Kepemilikan File**: `SIPELA/Forms/frmMenuUtama.vb`, `SIPELA/Forms/frmLaporan.vb`
+
+| # | Task | Detail | Status | DoD (Definition of Done) |
+|---|---|---|---|---|
+| 12.5 | Pengecualian `Kedaluwarsa` pada KPI Dashboard (**D2**) | 1) Di `frmMenuUtama.vb` (`MuatKpiHariIni`), ubah query `lblTotalTrx` menjadi `WHERE DATE(waktu_dibuat) = CURDATE() AND status_pemesanan <> 'Kedaluwarsa'`.<br>2) `lblTotalRevenue` tetap menghitung total arus kas masuk `pembayaran` hari ini (beri komentar singkat).<br>3) Di `MuatGrafikTopLapangan`, amankan `Finally` agar hanya set `Titles("JudulChart").Text` jika title tersedia. | [x] Selesai | Order berstatus `Kedaluwarsa` tidak dihitung di `Total Pemesanan Hari Ini`; exception grafik tidak tertutup error `Finally`. Lolos `cmd.exe /c dotnet build SIPELA\SIPELA.vbproj` 0 error/0 warning. |
+| 12.6 | Perbaikan ringan & krusial `frmLaporan.vb` (**D3, E1**) | Terapkan hanya perbaikan krusial & ringan (tanpa over-engineering):<br>1) `btnCetakStruk_Click`: cek `_detailStruk.Rows.Count = 0` sebelum preview.<br>2) `CetakHalamanStrukBooking`: tampilkan `"Dibatalkan"` untuk Sisa Tagihan jika status `"Kedaluwarsa"` (bukan `"Rp 0"`).<br>3) Bungkus `StringFormat` dengan `Using` di method cetak agar tidak leak GDI.<br>4) `MuatLaporanTransaksi`: saat `dtpDari > dtpSampai`, reset tabel/tombol cetak-export agar tidak menyisakan data lama. | [x] Selesai | Seluruh 4 perbaikan ringan di `frmLaporan.vb` selesai tanpa ubah alur utama; lolos `cmd.exe /c dotnet build SIPELA\SIPELA.vbproj` 0 error/0 warning. |
+
+### ## Planner (`wE:p1`) — Integrasi, Verifikasi, Cleanup Diff, & Dokumentasi Week 14/15
+**Scope Kepemilikan File**: `.ai/*`, `README.md`, `LESSONS.md`, Git worktree & merge lokal
+
+| # | Task | Detail | Status | DoD (Definition of Done) |
+|---|---|---|---|---|
+| 12.7 | Pre-Execution Critique & Worktree Setup | Kirim draft Fase 12 ke `wE:p2`–`wE:p4`, kumpulkan critique, review bersama user, lalu buat 3 Git worktree terisolasi untuk eksekusi. | [x] Selesai | Critique selesai direview & disetujui user; 3 worktree aktif bersih. |
+| 12.8 | Integrasi, Build Verification, & Cleanup Line-Ending Diff | Merge lokal 3 branch worker ke target branch, jalankan `cmd.exe /c dotnet build SIPELA\SIPELA.vbproj` (0 error, 0 warning), rapikan diff CRLF/LF yang tidak bermakna sesuai arahan user, dan hapus worktree sementara. | [x] Selesai | `dotnet build` sukses 0 error/0 warning; `git status` bersih dari noise CRLF; tidak ada commit/push otomatis. |
+| 12.9 | Update `README.md` & `.ai/*` (Notes + Video Week 14 + Answer Format) | Perbarui `README.md`:<br>1) Catat **Notes Penting**: `PrintDocument` + `PrintPreviewDialog` sebagai pengganti Crystal Report di `.NET 10`.<br>2) Update panduan & skrip **Video Demonstrasi Week 14** (kelompok on-cam, **Dhiar, Helder, Yiska in English**) mencakup **Answer Format**:<br>   - `[x] Crystal Report` *(via `PrintDocument` / `PrintPreviewDialog` .NET 10)*<br>   - `[x] Link full Master-Detail Transaction form into Dashboard`<br>   - `[x] Form Validation`<br>3) Update `.ai/PRD.md`, `.ai/TRD.md`, `.ai/APP-FLOW.md`, `.ai/DESIGN.md` agar konsisten, dan centang item `[x]` di `.ai/IMPLEMENTATION-PLAN.md` setelah DoD terverifikasi. | [x] Selesai | Seluruh dokumentasi sinkron dengan codebase final & checklist Week 15; seluruh task Fase 12 tercentang `[x]`. |

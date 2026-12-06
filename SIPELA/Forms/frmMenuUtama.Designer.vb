@@ -100,7 +100,7 @@ Namespace Forms
             Me.lblCaptionTrx.Anchor = System.Windows.Forms.AnchorStyles.Top Or System.Windows.Forms.AnchorStyles.Left
             Me.lblCaptionTrx.AutoSize = False
             Me.lblCaptionTrx.Font = New System.Drawing.Font("Segoe UI", 9.5!, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point)
-            Me.lblCaptionTrx.ForeColor = System.Drawing.Color.FromArgb(110, 120, 135)
+            Me.lblCaptionTrx.ForeColor = System.Drawing.Color.FromArgb(95, 105, 120)
             Me.lblCaptionTrx.Location = New System.Drawing.Point(16, 14)
             Me.lblCaptionTrx.Name = "lblCaptionTrx"
             Me.lblCaptionTrx.Size = New System.Drawing.Size(400, 22)
@@ -139,7 +139,7 @@ Namespace Forms
             Me.lblCaptionRev.Anchor = System.Windows.Forms.AnchorStyles.Top Or System.Windows.Forms.AnchorStyles.Left
             Me.lblCaptionRev.AutoSize = False
             Me.lblCaptionRev.Font = New System.Drawing.Font("Segoe UI", 9.5!, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point)
-            Me.lblCaptionRev.ForeColor = System.Drawing.Color.FromArgb(110, 120, 135)
+            Me.lblCaptionRev.ForeColor = System.Drawing.Color.FromArgb(95, 105, 120)
             Me.lblCaptionRev.Location = New System.Drawing.Point(16, 14)
             Me.lblCaptionRev.Name = "lblCaptionRev"
             Me.lblCaptionRev.Size = New System.Drawing.Size(400, 22)
@@ -176,6 +176,8 @@ Namespace Forms
             '
             Me.chrSalesTrend.BackColor = System.Drawing.Color.White
             Me.chrSalesTrend.Dock = System.Windows.Forms.DockStyle.Fill
+            Me.chrSalesTrend.AccessibleName = "Grafik Top 5 Lapangan Terlaris"
+            Me.chrSalesTrend.AccessibleDescription = "Grafik kolom jumlah slot terjual per lapangan. Ringkasan data tersedia pada teks tepat di bawah grafik."
             Me.chrSalesTrend.Location = New System.Drawing.Point(8, 8)
             Me.chrSalesTrend.Name = "chrSalesTrend"
             Me.chrSalesTrend.Size = New System.Drawing.Size(886, 444)

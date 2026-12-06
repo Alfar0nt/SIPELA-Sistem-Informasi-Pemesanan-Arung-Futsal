@@ -135,7 +135,7 @@
             Me.btnKeluar.Cursor = System.Windows.Forms.Cursors.Hand
             Me.btnKeluar.FlatStyle = System.Windows.Forms.FlatStyle.Flat
             Me.btnKeluar.Font = New System.Drawing.Font("Segoe UI Semibold", 10.0!, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point)
-            Me.btnKeluar.ForeColor = System.Drawing.Color.White
+            Me.btnKeluar.ForeColor = System.Drawing.Color.Black
             Me.btnKeluar.Location = New System.Drawing.Point(215, 245)
             Me.btnKeluar.Name = "btnKeluar"
             Me.btnKeluar.Size = New System.Drawing.Size(160, 36)
@@ -146,7 +146,7 @@
             'lblStatus
             '
             Me.lblStatus.Font = New System.Drawing.Font("Segoe UI", 9.0!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point)
-            Me.lblStatus.ForeColor = System.Drawing.Color.IndianRed
+            Me.lblStatus.ForeColor = System.Drawing.Color.FromArgb(139, 0, 0)
             Me.lblStatus.Location = New System.Drawing.Point(45, 290)
             Me.lblStatus.Name = "lblStatus"
             Me.lblStatus.Size = New System.Drawing.Size(330, 40)
@@ -169,6 +169,7 @@
             Me.Controls.Add(Me.lblUsername)
             Me.Controls.Add(Me.pnlHeader)
             Me.FormBorderStyle = System.Windows.Forms.FormBorderStyle.FixedDialog
+            Me.KeyPreview = True
             Me.MaximizeBox = False
             Me.MinimizeBox = False
             Me.Name = "frmLogin"
